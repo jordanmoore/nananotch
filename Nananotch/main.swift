@@ -11,6 +11,19 @@ MainActor.assumeIsolated {
         PreviewRenderer.renderAll(to: URL(fileURLWithPath: CommandLine.arguments[flag + 1], isDirectory: true))
         exit(0)
     }
+    // Run with `--check-update`, it asks GitHub for the latest release, says
+    // what it found and exits.
+    if CommandLine.arguments.contains("--check-update") {
+        let done = DispatchSemaphore(value: 0)
+        Task.detached {
+            let tag = await UpdateChecker.fetchLatestTag()
+            let state = tag.flatMap { UpdateChecker.state(latest: $0, installed: UpdateChecker.installed) }
+            print("installed \(UpdateChecker.installed), latest \(tag ?? "no answer"): \(state.map { "\($0)" } ?? "unknown")")
+            done.signal()
+        }
+        done.wait()
+        exit(0)
+    }
     #endif
 
     let delegate = AppDelegate()

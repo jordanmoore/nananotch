@@ -17,6 +17,12 @@ Nananotch hangs from the MacBook notch and shows what your Claude Code sessions 
 
 It needs macOS 14 or later, and works with Claude Code in a terminal and in the Claude desktop app. There's no Dock icon and no menu bar item: the notch is the whole app. Quit it from the gear.
 
+### Updating
+
+Once a day Nananotch asks GitHub whether there's a newer release. When there is, a small dot appears on the gear, and Settings has a Download button that opens the release page. "Check now" in Settings looks straight away.
+
+Updating is installing again: quit Nananotch, replace it in Applications with the new copy and open it. Releases aren't notarised, so macOS asks for Open Anyway each time.
+
 ## What it shows
 
 With the panel closed, one small mark sits just to the left of the notch:
@@ -34,6 +40,8 @@ Open, the panel has:
 - **Search.** Finds any session by its title or folder, open or not.
 
 ![Searching](docs/search.png)
+
+**Sounds** are off until you turn on "Enable UI sounds" in Settings. Then there are three: a drip as you move through the list, a drop into water when a turn finishes, and a note that bends up like a question when a session stops for a decision.
 
 On a display without a notch, one is drawn in the middle of the top edge while there's something to show. With "Follow active display" on in Settings, the panel moves to whichever display you're working on.
 
@@ -70,6 +78,8 @@ The hooks run `nananotch-hook`, a small helper copied to `~/Library/Application 
 
 **Going to a session.** A session hosted by the Claude desktop app is opened with the app's own link for it, `claude://code/continue?session=…`. One running in Terminal brings Terminal forward and selects its tab; macOS asks once whether Nananotch may control Terminal, and if you say no Terminal simply comes forward. One running in Rex is focused with Rex's own command. Any other terminal app is brought forward and no more.
 
+**Updates.** Once a day the app sends one request to GitHub's public API, asking for the latest release of this repository. It carries the app's name and version and nothing about you or your sessions, and it is the only thing Nananotch ever sends over the network. To stop it looking by itself, run `defaults write uk.co.jordanm.Nananotch checksForUpdates -bool NO`; "Check now" in Settings still works.
+
 **The keyboard.** The shortcut is registered with the system's hot key service, which reports that one shortcut and nothing else. While the list is up, a small invisible window of the app's own holds the keyboard, the way Spotlight's does, and hands it back the moment the list closes. Neither needs Accessibility or Input Monitoring permission, and nothing typed anywhere else is ever seen.
 
 ### What it can't do
@@ -100,6 +110,8 @@ A debug build can draw every state of the panel to PNG files with made-up conten
 build/Build/Products/Debug/Nananotch.app/Contents/MacOS/Nananotch --render /tmp/nananotch-previews
 ```
 
+Run with `--check-update` instead, it asks GitHub for the latest release, prints what it found and exits.
+
 ## Release
 
 ```sh
@@ -124,8 +136,8 @@ Nananotch/
   Notch/        the window, pointer handling, the panel's outline and root view
   Views/        search, sessions, settings, controls, type and colour
   Model/        sessions and their states, the switcher and search, the app's state
-  Services/     the helper's socket, the session folder, the settings installer
-  Resources/    Inter and its licence
+  Services/     the helper's socket, the session folder, the settings installer, sounds, the update check
+  Resources/    Inter, the sounds, and their licences
 NananotchHook/  the helper Claude Code runs
 Shared/         what the app and helper agree on
 NananotchTests/
@@ -137,5 +149,7 @@ scripts/        the release build
 Nananotch is released under the [MIT licence](LICENSE).
 
 It is set in [Inter](https://rsms.me/inter/), bundled under the SIL Open Font License 1.1. Inter's licence is in [Nananotch/Resources/Inter-LICENSE.txt](Nananotch/Resources/Inter-LICENSE.txt) and ships inside the app.
+
+Its sounds are the select, ready and attention cues from the Bubble set of [Cuelume](https://cuelume.dev) by Daniel Belyi, used under the MIT licence. Cuelume makes its sounds in the browser as they play; the files in [Nananotch/Resources/Sounds](Nananotch/Resources/Sounds) are recordings of its output. Cuelume's licence is in [Nananotch/Resources/Cuelume-LICENSE.txt](Nananotch/Resources/Cuelume-LICENSE.txt) and ships inside the app.
 
 Made by [Jordan Moore](https://jordanm.co.uk).

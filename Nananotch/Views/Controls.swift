@@ -410,6 +410,9 @@ struct IconButton: View {
     let systemName: String
     let label: String
     var isActive = false
+    /// A small white dot at the icon's shoulder: something behind this
+    /// button is new.
+    var hasBadge = false
     let action: () -> Void
 
     @State private var hovering = false
@@ -420,6 +423,14 @@ struct IconButton: View {
                 .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(isActive || hovering ? Palette.ink : Palette.muted)
                 .frame(width: 24, height: 24)
+                .overlay(alignment: .topTrailing) {
+                    if hasBadge {
+                        Circle()
+                            .fill(Palette.ink)
+                            .frame(width: 5, height: 5)
+                            .offset(x: -3, y: 3)
+                    }
+                }
                 .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle())

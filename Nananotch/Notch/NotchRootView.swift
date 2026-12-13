@@ -222,13 +222,20 @@ struct TopRow: View {
     private var trailing: some View {
         IconButton(
             systemName: model.page == .settings ? "xmark" : "gearshape",
-            label: model.page == .settings ? "Close settings" : "Settings",
-            isActive: model.page == .settings
+            label: model.page == .settings ? "Close settings" : (updateWaiting ? "Settings, an update is available" : "Settings"),
+            isActive: model.page == .settings,
+            // A newer version is out: the dot says so until Settings is opened.
+            hasBadge: updateWaiting && model.page != .settings
         ) {
             model.showSettings(model.page != .settings)
         }
         .padding(.trailing, Layout.inset + 2)
         .transition(.opacity)
+    }
+
+    private var updateWaiting: Bool {
+        if case .available = model.update { return true }
+        return false
     }
 
     /// A word on what's happening. A session waiting on a decision gets none:

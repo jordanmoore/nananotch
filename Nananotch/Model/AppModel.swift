@@ -91,6 +91,10 @@ final class AppModel: ObservableObject {
     /// Whether the panel moves to whichever display is in use. Off, it stays
     /// on the display with the notch.
     @Published private(set) var followsActiveDisplay = UserDefaults.standard.bool(forKey: AppModel.followsActiveDisplayKey)
+    /// Whether the panel makes its three sounds. Off until it's asked for.
+    @Published private(set) var playsSounds = UserDefaults.standard.bool(forKey: AppModel.playsSoundsKey)
+    /// What's known about a newer version of the app.
+    @Published private(set) var update: UpdateState = .unchecked
     @Published var isExpanded = false
     /// True for the moment the panel takes to draw back into the notch. It
     /// stays fully drawn until it's all the way in, then vanishes.
@@ -114,6 +118,14 @@ final class AppModel: ObservableObject {
 
     private static let switcherEnabledKey = "switcherEnabled"
     private static let followsActiveDisplayKey = "followsActiveDisplay"
+    private static let playsSoundsKey = "playsSounds"
+    /// The tag of the latest release GitHub last reported, and when it was asked.
+    private static let latestVersionKey = "latestVersion"
+    private static let lastUpdateCheckKey = "lastUpdateCheck"
+    /// There's no switch for this one. `defaults write uk.co.jordanm.Nananotch
+    /// checksForUpdates -bool NO` stops the app looking by itself; the button
+    /// in Settings still works.
+    private static let checksForUpdatesKey = "checksForUpdates"
 
     /// Called when the display setting changes, so the window can move.
     var followsActiveDisplayChanged: (() -> Void)?
@@ -131,6 +143,15 @@ final class AppModel: ObservableObject {
     private let sessionIndex = DesktopSessionIndex()
     private let claude = ClaudeLink()
     private var housekeeping: Timer?
+    private var updateTimer: Timer?
+    private var isAskingGitHub = false
+    private var askedByHand = false
+    private let sounds = Sounds()
+    /// The sessions that were waiting on a decision, and those finished and
+    /// unread, the last time the list was published: a sound is for one
+    /// that has just joined them.
+    private var waitingIDs: Set<String> = []
+    private var unreadIDs: Set<String> = []
 
     // MARK: Lifecycle
 
@@ -171,10 +192,23 @@ final class AppModel: ObservableObject {
         timer.tolerance = 1
         RunLoop.main.add(timer, forMode: .common)
         housekeeping = timer
+
+        // What the last look found is known at once; the next look waits a
+        // moment so that launching isn't held up by it, and after that the
+        // app asks itself once an hour whether a day has gone by.
+        update = storedUpdate()
+        let updates = Timer(timeInterval: 60 * 60, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.checkForUpdatesIfDue() }
+        }
+        updates.tolerance = 10 * 60
+        RunLoop.main.add(updates, forMode: .common)
+        updateTimer = updates
+        DispatchQueue.main.asyncAfter(deadline: .now() + 20) { [weak self] in self?.checkForUpdatesIfDue() }
     }
 
     func stop() {
         housekeeping?.invalidate()
+        updateTimer?.invalidate()
         registry.stop()
         server.stop()
     }
@@ -226,6 +260,7 @@ final class AppModel: ObservableObject {
         }
         let ordered = store.ordered
         if ordered != sessions { sessions = ordered }
+        announce(ordered)
         switcher?.reconcile(open: ordered.map(\.id), recent: SessionSearch.closed(recentSessions, open: ordered).map(\.id))
         var current = store.headline
         #if DEBUG
@@ -233,6 +268,20 @@ final class AppModel: ObservableObject {
         if ProcessInfo.processInfo.environment["NANANOTCH_DEBUG_QUIET"] != nil { current = .quiet }
         #endif
         if current != headline { headline = current }
+    }
+
+    /// Plays the sound for a session that has just stopped for a decision,
+    /// or a turn that has just finished.
+    private func announce(_ sessions: [Session]) {
+        let waiting = Set(sessions.filter(\.needsAttention).map(\.id))
+        let unread = Set(sessions.filter { $0.phase == .finished && !$0.seen }.map(\.id))
+        if let cue = Sounds.cue(waiting: waiting, wasWaiting: waitingIDs, unread: unread, wasUnread: unreadIDs) { play(cue) }
+        waitingIDs = waiting
+        unreadIDs = unread
+    }
+
+    private func play(_ cue: Sounds.Cue) {
+        if playsSounds { sounds.play(cue) }
     }
 
     /// The prompt the keyboard can answer: the one on the picked row. A
@@ -271,6 +320,7 @@ final class AppModel: ObservableObject {
         let current = pickedAnswer(for: request) ?? 0
         answerOwner = request.id
         answerIndex = (current + (reverse ? -1 : 1) + count) % count
+        if count > 1 { play(.select(forward: !reverse)) }
         return true
     }
 
@@ -442,8 +492,12 @@ final class AppModel: ObservableObject {
             sessionIndex.refresh()
             // The rows start out in the places they're already showing in.
             switcher = SessionSwitcher(order: listedSessions.map(\.id), scope: shownScope, reverse: reverse)
+            if playsSounds { sounds.prepareSelect() }
         } else {
+            // Opening the list is silent. Each move through it after that ticks.
+            let before = switcher?.selectedID
             switcher?.step(reverse: reverse)
+            if switcher?.selectedID != before { play(.select(forward: !reverse)) }
         }
     }
 
@@ -492,6 +546,7 @@ final class AppModel: ObservableObject {
         guard switcher == nil else { return }
         sessionIndex.refresh()
         switcher = SessionSwitcher(order: listedSessions.map(\.id), scope: shownScope, from: hoveredID, reverse: reverse)
+        if switcher?.selectedID != nil { play(.select(forward: !reverse)) }
     }
 
     /// Starts a search with nothing typed, as when the search field is clicked.
@@ -556,6 +611,68 @@ final class AppModel: ObservableObject {
         UserDefaults.standard.set(follows, forKey: Self.followsActiveDisplayKey)
         followsActiveDisplay = follows
         followsActiveDisplayChanged?()
+    }
+
+    func setPlaysSounds(_ plays: Bool) {
+        guard plays != playsSounds else { return }
+        UserDefaults.standard.set(plays, forKey: Self.playsSoundsKey)
+        playsSounds = plays
+        // Switched on, it says so in its own voice.
+        if plays { sounds.play(.ready) }
+    }
+
+    // MARK: Updates
+
+    /// What the last look at GitHub found, read against the version running now.
+    private func storedUpdate() -> UpdateState {
+        guard let latest = UserDefaults.standard.string(forKey: Self.latestVersionKey),
+              let state = UpdateChecker.state(latest: latest, installed: UpdateChecker.installed) else { return .unchecked }
+        return state
+    }
+
+    /// Whether the app looks for a new version by itself, once a day.
+    var checksForUpdates: Bool {
+        UserDefaults.standard.object(forKey: Self.checksForUpdatesKey) as? Bool ?? true
+    }
+
+    private func checkForUpdatesIfDue() {
+        let last = UserDefaults.standard.object(forKey: Self.lastUpdateCheckKey) as? Date
+        if UpdateChecker.isDue(lastCheck: last, now: Date(), automatic: checksForUpdates) { checkForUpdates(byHand: false) }
+    }
+
+    /// Asks GitHub for the latest release.
+    /// - Parameter byHand: asked for in Settings, which shows it happening
+    ///   and says so if there's no answer. A look the app takes by itself
+    ///   shows nothing until it has found something, fails quietly, and is
+    ///   tried again within the hour.
+    func checkForUpdates(byHand: Bool = true) {
+        if byHand {
+            askedByHand = true
+            update = .checking
+        }
+        // One request at a time. Asked by hand while the app's own look is
+        // out, that look's answer is the answer.
+        guard !isAskingGitHub else { return }
+        isAskingGitHub = true
+        Task { [weak self] in
+            let tag = await UpdateChecker.fetchLatestTag()
+            guard let self else { return }
+            let byHand = self.askedByHand
+            self.isAskingGitHub = false
+            self.askedByHand = false
+            guard let tag, let state = UpdateChecker.state(latest: tag, installed: UpdateChecker.installed) else {
+                if byHand { self.update = .failed }
+                return
+            }
+            UserDefaults.standard.set(tag, forKey: Self.latestVersionKey)
+            UserDefaults.standard.set(Date(), forKey: Self.lastUpdateCheckKey)
+            self.update = state
+        }
+    }
+
+    /// Opens the page the latest release is downloaded from.
+    func openUpdate() {
+        NSWorkspace.shared.open(UpdateChecker.releasePage)
     }
 
     func setAnimatesPanel(_ animates: Bool) {
@@ -642,7 +759,9 @@ final class AppModel: ObservableObject {
     /// Fills the model with fixed content for rendering design previews.
     func loadPreview(store: SessionStore, link: HookInstaller.State, expanded: Bool, page: Page = .overview,
                      switcherSteps: Int? = nil, recents: [RecentSession] = [], typed: String? = nil, numbered: Bool = false,
-                     showsRecent: Bool = false) {
+                     showsRecent: Bool = false, update: UpdateState = .unchecked) {
+        self.update = update
+        playsSounds = false
         showsRowNumbers = numbered
         recentSessions = recents
         self.store = store

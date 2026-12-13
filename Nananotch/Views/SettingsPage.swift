@@ -47,12 +47,30 @@ struct SettingsPage: View {
                 NotchSwitch(isOn: Binding(get: { !model.animatesPanel }, set: { model.setAnimatesPanel(!$0) }))
             }
 
+            SettingRow(title: "Enable UI sounds", detail: "For moving through the list, a banana and a decision.") {
+                NotchSwitch(isOn: Binding(get: { model.playsSounds }, set: { model.setPlaysSounds($0) }))
+            }
+
             SettingRow(title: "Follow active display", detail: "Shows on whichever display you're working on.") {
                 NotchSwitch(isOn: Binding(get: { model.followsActiveDisplay }, set: { model.setFollowsActiveDisplay($0) }))
             }
 
             SettingRow(title: "Open at login", detail: "Start Nananotch when you log in.") {
                 NotchSwitch(isOn: Binding(get: { model.opensAtLogin }, set: { model.setOpensAtLogin($0) }))
+            }
+
+            SettingRow(title: "Updates", detail: updateDetail) {
+                switch model.update {
+                case .available:
+                    NotchButton(title: "Download", kind: .primary) { model.openUpdate() }
+                case .checking:
+                    // Still there while it waits, so nothing in the row shifts.
+                    NotchButton(title: "Check now") {}
+                        .opacity(0.5)
+                        .allowsHitTesting(false)
+                case .unchecked, .current, .failed:
+                    NotchButton(title: "Check now") { model.checkForUpdates() }
+                }
             }
 
             if let error = model.linkError {
@@ -72,6 +90,16 @@ struct SettingsPage: View {
             }
             .padding(.horizontal, Layout.rowPadding)
             .padding(.top, 10)
+        }
+    }
+
+    private var updateDetail: String {
+        switch model.update {
+        case .unchecked: return model.checksForUpdates ? "Looks for a new version once a day." : "Looks only when you ask."
+        case .checking: return "Checking…"
+        case .current: return "You have the latest version."
+        case .available(let version): return "Version \(version) is available."
+        case .failed: return "Couldn't reach GitHub. Try again in a while."
         }
     }
 

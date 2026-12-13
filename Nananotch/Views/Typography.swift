@@ -110,10 +110,11 @@ enum Palette {
     /// has less to it than the solid outline, so it's set a little stronger
     /// to look the same strength on screen.
     static let recentMark = Color.white.opacity(0.5)
-    /// The wave that drifts along while a session works: the same orange as
-    /// a session that needs you. The shape tells the two apart, a wave against
-    /// a pulsing dot.
-    static let wave = Color(red: 0xF7 / 255, green: 0x66 / 255, blue: 0x22 / 255)
+    /// The wave that drifts along while a session works: #FFD60A, the
+    /// system's yellow as it appears on dark surfaces, which is also the
+    /// yellow of the lit side of the banana that takes the wave's place when
+    /// the work is done.
+    static let wave = Color(red: 0xFF / 255, green: 0xD6 / 255, blue: 0x0A / 255)
     /// The system's blue as it appears on dark surfaces, #0A84FF: the dot for
     /// a turn that has finished and hasn't been looked at, the way the Mac
     /// marks anything unread.
@@ -129,7 +130,7 @@ enum Palette {
     static let hairlineHover = Color.white.opacity(0.3)
     static let hairlineActive = Color.white.opacity(0.38)
     /// The orange used when something has gone wrong, such as a setting that
-    /// couldn't be changed. The same orange as the wave.
+    /// couldn't be changed: #F76622, which the wave was before it turned yellow.
     static let attention = Color(red: 0xF7 / 255, green: 0x66 / 255, blue: 0x22 / 255)
 }
 

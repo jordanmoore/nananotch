@@ -54,11 +54,11 @@ enum PreviewRenderer {
 
     private static func model(_ store: SessionStore, connected: Bool = true, prompts: Bool = true,
                               expanded: Bool, page: AppModel.Page = .overview, switcherSteps: Int? = nil, typed: String? = nil,
-                              numbered: Bool = false, showsRecent: Bool = false) -> AppModel {
+                              numbered: Bool = false, showsRecent: Bool = false, update: UpdateState = .unchecked) -> AppModel {
         let model = AppModel()
         let link = HookInstaller.State(reportsSessions: connected, answersPrompts: connected && prompts)
         model.loadPreview(store: store, link: link, expanded: expanded, page: page, switcherSteps: switcherSteps,
-                          recents: recents, typed: typed, numbered: numbered, showsRecent: showsRecent)
+                          recents: recents, typed: typed, numbered: numbered, showsRecent: showsRecent, update: update)
         return model
     }
 
@@ -147,7 +147,10 @@ enum PreviewRenderer {
             Scene(name: "4-open-approval", height: 600, model: model(approval, expanded: true)),
             Scene(name: "5-open-question", height: 600, model: model(question, expanded: true)),
             Scene(name: "6-open-empty", height: 340, model: model(SessionStore(), connected: false, expanded: true)),
-            Scene(name: "7-open-settings", height: 600, model: model(overview, expanded: true, page: .settings)),
+            Scene(name: "7-open-settings", height: 640, model: model(overview, expanded: true, page: .settings)),
+            Scene(name: "19-settings-update", height: 640, model: model(overview, expanded: true, page: .settings, update: .available("0.2.0"))),
+            Scene(name: "20-open-update", height: 520, model: model(overview, expanded: true, update: .available("0.2.0"))),
+            Scene(name: "21-settings-current", height: 640, model: model(overview, expanded: true, page: .settings, update: .current)),
             Scene(name: "8-switching", height: 520, model: model(overview, expanded: true, switcherSteps: 1)),
             Scene(name: "12-numbered", height: 520, model: model(overview, expanded: true, switcherSteps: 0, numbered: true)),
             Scene(name: "13-decisions", height: 520, model: model(decisions, expanded: true)),
