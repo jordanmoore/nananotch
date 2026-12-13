@@ -84,7 +84,8 @@ private final class NotchSensor: NSPanel {
 }
 
 /// A window whose only job is to hold the keyboard while the list is up, so
-/// Tab, Return and typing land here and not in whatever app is in front. Putting it away hands the keyboard straight back.
+/// Tab, Return and typing land here and not in whatever app is in front.
+/// Putting it away hands the keyboard straight back.
 ///
 /// The panel itself never takes the keyboard: it's on screen all the time,
 /// and this way it can't be left holding it.

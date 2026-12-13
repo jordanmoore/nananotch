@@ -115,9 +115,9 @@ enum Palette {
     /// yellow of the lit side of the banana that takes the wave's place when
     /// the work is done.
     static let wave = Color(red: 0xFF / 255, green: 0xD6 / 255, blue: 0x0A / 255)
-    /// The system's blue as it appears on dark surfaces, #0A84FF: the dot for
-    /// a turn that has finished and hasn't been looked at, the way the Mac
-    /// marks anything unread.
+    /// Not in use at present. The system's blue as it appears on dark
+    /// surfaces, #0A84FF: the dot a finished, unread turn had before the
+    /// banana, the way the Mac marks anything unread.
     static let finished = Color(red: 0x0A / 255, green: 0x84 / 255, blue: 0xFF / 255)
     /// The outline of the search field: a hairline, a little stronger on
     /// hover and stronger again while typing.
@@ -130,7 +130,7 @@ enum Palette {
     static let hairlineHover = Color.white.opacity(0.3)
     static let hairlineActive = Color.white.opacity(0.38)
     /// The orange used when something has gone wrong, such as a setting that
-    /// couldn't be changed: #F76622, which the wave was before it turned yellow.
+    /// couldn't be changed: #F76622.
     static let attention = Color(red: 0xF7 / 255, green: 0x66 / 255, blue: 0x22 / 255)
 }
 

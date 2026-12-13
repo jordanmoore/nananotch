@@ -128,7 +128,7 @@ SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)" NOTARY_PROFILE="nan
 
 The app can't be sandboxed (it reads `~/.claude` and is run by Claude Code's hooks), so it ships outside the Mac App Store.
 
-## Layout
+## Source
 
 ```
 Nananotch/
@@ -148,7 +148,7 @@ scripts/        the release build
 
 Nananotch is released under the [MIT licence](LICENSE).
 
-It is set in [Inter](https://rsms.me/inter/), bundled under the SIL Open Font License 1.1. Inter's licence is in [Nananotch/Resources/Inter-LICENSE.txt](Nananotch/Resources/Inter-LICENSE.txt) and ships inside the app.
+The typeface is [Inter](https://rsms.me/inter/), bundled under the SIL Open Font License 1.1. Inter's licence is in [Nananotch/Resources/Inter-LICENSE.txt](Nananotch/Resources/Inter-LICENSE.txt) and ships inside the app.
 
 Its sounds are the select, ready and attention cues from the Bubble set of [Cuelume](https://cuelume.dev) by Daniel Belyi, used under the MIT licence. Cuelume makes its sounds in the browser as they play; the files in [Nananotch/Resources/Sounds](Nananotch/Resources/Sounds) are recordings of its output. Cuelume's licence is in [Nananotch/Resources/Cuelume-LICENSE.txt](Nananotch/Resources/Cuelume-LICENSE.txt) and ships inside the app.
 

@@ -33,7 +33,7 @@ final class TimeTextTests: XCTestCase {
 
     func testTheClosedIndicatorOnlyTakesTheRoomItNeeds() {
         XCTAssertEqual(Layout.earWidth(for: .quiet), 0)
-        // Unread shows a dot alone; working adds a clock.
+        // Unread shows its mark alone; working adds a clock.
         XCTAssertLessThan(Layout.earWidth(for: .unread), Layout.earWidth(for: .working(since: now, label: "Thinking")))
         XCTAssertEqual(Layout.earWidth(for: .decision), Layout.earWidth(for: .unread))
     }
