@@ -136,6 +136,13 @@ struct WorkingWave: View {
     /// Seconds for the wave to travel one cycle. Slow: it marks time passing,
     /// it doesn't ask for anything.
     static let cycle: Double = 1.8
+    /// How many times a second the wave moves on. The whole screen is put
+    /// together again each time it does, for as long as Claude works, so it
+    /// moves in small steps and not on every frame. At 15 a second each step
+    /// is under half a point, less than a pixel, and falls on every fourth
+    /// frame of a 60 Hz display and every eighth of a 120 Hz one. Zero moves
+    /// it on every frame.
+    static let stepsPerSecond: Double = 15
 
     var body: some View {
         if LayerGlyph.drawsStatically {
@@ -184,6 +191,35 @@ struct LayerGlyph: NSViewRepresentable {
             path.addLine(to: CGPoint(x: x, y: height(at: x)))
         }
         return path
+    }
+
+    /// Where the wave sits at each step of one cycle: equal moves, the last
+    /// of them one step short of a whole period, so it runs on into the first.
+    static func driftOffsets(period: CGFloat, cycle: Double, stepsPerSecond: Double) -> [CGFloat] {
+        let count = max(2, Int((cycle * stepsPerSecond).rounded()))
+        return (0..<count).map { period * CGFloat($0) / CGFloat(count) }
+    }
+
+    /// The wave's drift along one period, over and over.
+    static func drift(period: CGFloat, cycle: Double, stepsPerSecond: Double) -> CAPropertyAnimation {
+        let animation: CAPropertyAnimation
+        if stepsPerSecond > 0 {
+            let offsets = driftOffsets(period: period, cycle: cycle, stepsPerSecond: stepsPerSecond)
+            let stepped = CAKeyframeAnimation(keyPath: "transform.translation.x")
+            stepped.values = offsets
+            stepped.keyTimes = (0...offsets.count).map { NSNumber(value: Double($0) / Double(offsets.count)) }
+            stepped.calculationMode = .discrete
+            animation = stepped
+        } else {
+            let smooth = CABasicAnimation(keyPath: "transform.translation.x")
+            smooth.fromValue = 0
+            smooth.toValue = period
+            animation = smooth
+        }
+        animation.duration = cycle
+        animation.repeatCount = .infinity
+        animation.isRemovedOnCompletion = false
+        return animation
     }
 
     /// Set while rendering design previews, which can't draw layer-backed views.
@@ -274,12 +310,11 @@ struct LayerGlyph: NSViewRepresentable {
             host.mask = fade
 
             guard moves else { return }
-            let drift = CABasicAnimation(keyPath: "transform.translation.x")
-            drift.fromValue = 0
-            drift.toValue = period
-            drift.duration = WorkingWave.cycle
-            drift.repeatCount = .infinity
-            drift.isRemovedOnCompletion = false
+            let drift = LayerGlyph.drift(period: period, cycle: WorkingWave.cycle, stepsPerSecond: WorkingWave.stepsPerSecond)
+            // Begun on the clock, not when the layer appears, so that every
+            // wave on screen moves at the same instants.
+            let cycleStart = (CACurrentMediaTime() / WorkingWave.cycle).rounded(.down) * WorkingWave.cycle
+            drift.beginTime = wave.convertTime(cycleStart, from: nil)
             wave.add(drift, forKey: "drift")
         }
     }
