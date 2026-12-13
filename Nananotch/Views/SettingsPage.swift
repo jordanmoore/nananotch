@@ -1,0 +1,141 @@
+import SwiftUI
+
+/// The few things there are to set, shown in the panel itself.
+struct SettingsPage: View {
+    @ObservedObject var model: AppModel
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            SectionHeader(title: "Settings")
+                .padding(.bottom, 4)
+
+            SettingRow(
+                title: "Claude Code (CLI)",
+                detail: model.isConnected
+                    ? "Connected."
+                    : "Adds hooks to ~/.claude/settings.json so sessions say what they're doing. A copy of the file as it was is kept beside it."
+            ) {
+                if model.isConnected {
+                    NotchButton(title: "Disconnect") { model.disconnect() }
+                } else {
+                    NotchButton(title: "Connect", kind: .primary) { model.connect() }
+                }
+            }
+
+            SettingRow(
+                title: "Answer prompts here",
+                detail: model.isConnected
+                    ? "Allow or deny from the notch. Claude Code's own prompt still works."
+                    : "Needs Claude Code connected, above."
+            ) {
+                NotchSwitch(
+                    isOn: Binding(get: { model.link.answersPrompts }, set: { model.setAnswersPrompts($0) }),
+                    isEnabled: model.isConnected
+                )
+            }
+
+            SettingRow(title: "Switch sessions", detail: "Opens the list from anywhere.") {
+                HStack(spacing: 10) {
+                    Keycaps(keys: Shortcut.switchSessions.keycaps)
+                    NotchSwitch(isOn: Binding(get: { model.switcherEnabled }, set: { model.setSwitcherEnabled($0) }))
+                }
+            }
+
+            // Asked the other way round from how it's kept: on means the
+            // panel doesn't animate.
+            SettingRow(title: "Reduce animations", detail: "Open in 0ms instead of 400ms but lose 5% of the fun.") {
+                NotchSwitch(isOn: Binding(get: { !model.animatesPanel }, set: { model.setAnimatesPanel(!$0) }))
+            }
+
+            SettingRow(title: "Follow active display", detail: "Shows on whichever display you're working on.") {
+                NotchSwitch(isOn: Binding(get: { model.followsActiveDisplay }, set: { model.setFollowsActiveDisplay($0) }))
+            }
+
+            SettingRow(title: "Open at login", detail: "Start Nananotch when you log in.") {
+                NotchSwitch(isOn: Binding(get: { model.opensAtLogin }, set: { model.setOpensAtLogin($0) }))
+            }
+
+            if let error = model.linkError {
+                Text(error)
+                    .type(12)
+                    .foregroundStyle(Palette.attention)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, Layout.rowPadding)
+                    .padding(.top, 4)
+            }
+
+            HStack {
+                Credit()
+                    .help("Version \(version)")
+                Spacer()
+                NotchButton(title: "Quit Nananotch") { model.quit() }
+            }
+            .padding(.horizontal, Layout.rowPadding)
+            .padding(.top, 10)
+        }
+    }
+
+    private var version: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+    }
+}
+
+/// The app's name beside its banana, and who made it, at the foot of the
+/// settings: the maker's name is a link to his site.
+private struct Credit: View {
+    private static let site = URL(string: "https://jordanm.co.uk")
+    @State private var hovering = false
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 0) {
+            Text("🍌")
+                .font(.system(size: 12))
+                .padding(.trailing, 5)
+                .accessibilityHidden(true)
+            // Set like a row's title, so it reads as the name and not as a sentence.
+            Text("Nananotch")
+                .rowTitle()
+                .foregroundStyle(Palette.ink)
+            Text(" by ")
+            Button {
+                if let site = Self.site { NSWorkspace.shared.open(site) }
+            } label: {
+                Text("Jordan Moore")
+                    .underline()
+                    .foregroundStyle(hovering ? Palette.ink : Palette.muted)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(PressStyle())
+            .onHover { hovering = $0 }
+            .animation(Motion.hover, value: hovering)
+            .accessibilityLabel("Jordan Moore's website")
+        }
+        .type(12)
+        .foregroundStyle(Palette.muted)
+    }
+}
+
+/// A setting: its name over a muted explanation, control on the right.
+struct SettingRow<Control: View>: View {
+    let title: String
+    let detail: String
+    @ViewBuilder var control: () -> Control
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 14) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title)
+                    .rowTitle()
+                    .foregroundStyle(Palette.ink)
+                Text(detail)
+                    .rowDetail()
+                    .foregroundStyle(Palette.detail)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+            control()
+        }
+        .padding(.horizontal, Layout.rowPadding)
+        .padding(.vertical, 7)
+    }
+}

@@ -1,0 +1,86 @@
+# Xcode project definition. Regenerate the project after changing this file:
+#   xcodegen generate
+name: Nananotch
+options:
+  bundleIdPrefix: uk.co.jordanm
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    CODE_SIGN_IDENTITY: "-"
+    ENABLE_HARDENED_RUNTIME: YES
+    DEAD_CODE_STRIPPING: YES
+targets:
+  Nananotch:
+    type: application
+    platform: macOS
+    sources:
+      - path: Nananotch
+      - path: Shared
+    info:
+      path: Nananotch/Info.plist
+      properties:
+        CFBundleDisplayName: Nananotch
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSUIElement: true
+        LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
+        LSApplicationCategoryType: public.app-category.developer-tools
+        NSHumanReadableCopyright: © 2026 Jordan Moore
+        NSAppleEventsUsageDescription: Nananotch asks Terminal to show the tab a Claude Code session is running in.
+    entitlements:
+      path: Nananotch/Nananotch.entitlements
+      properties:
+        com.apple.security.automation.apple-events: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: uk.co.jordanm.Nananotch
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_APP_SANDBOX: NO
+    dependencies:
+      - target: nananotch-hook
+        embed: true
+        codeSign: true
+        copy:
+          destination: executables
+  nananotch-hook:
+    type: tool
+    platform: macOS
+    sources:
+      - path: NananotchHook
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: uk.co.jordanm.Nananotch.hook
+        PRODUCT_NAME: nananotch-hook
+        SKIP_INSTALL: YES
+  NananotchTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: NananotchTests
+    dependencies:
+      - target: Nananotch
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: uk.co.jordanm.NananotchTests
+        GENERATE_INFOPLIST_FILE: YES
+        BUNDLE_LOADER: $(TEST_HOST)
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/Nananotch.app/Contents/MacOS/Nananotch
+schemes:
+  Nananotch:
+    build:
+      targets:
+        Nananotch: all
+        NananotchTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - NananotchTests

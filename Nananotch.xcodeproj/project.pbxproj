@@ -1,0 +1,714 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		05D41E2FDBB5CC1C1057BA44 /* nananotch-hook in Embed Dependencies */ = {isa = PBXBuildFile; fileRef = 9023B2EA2AD6ECDCDB109BCA /* nananotch-hook */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		09C8C815EB158A82D56142E0 /* JSONValue.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C1B9FD07E2FB56D84F27F2E /* JSONValue.swift */; };
+		0F7176793B7B2192DD4B5029 /* ClaudeLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6AEA74F50ADDABD1C137A80C /* ClaudeLink.swift */; };
+		0FEFF05429B14297B2150586 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B164719478C46250A6D9FCD /* AppModel.swift */; };
+		1279FB239152E8DFB8D04851 /* UnixSocket.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AFDF842E38D5A919C1520E3 /* UnixSocket.swift */; };
+		181BD48AA2B907D30E415844 /* SessionsSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 982FFA4F2EB405EF19E33CE7 /* SessionsSection.swift */; };
+		1B7CBD4261AABABDC45F0045 /* Inter-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = 570EEC0243BD302B51662FCD /* Inter-LICENSE.txt */; };
+		29704C511CF3F2C842C9B46F /* ProcessTree.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBB1BD72B508EC82545679ED /* ProcessTree.swift */; };
+		2AA033661BA89AB2A0F00B71 /* TimeTextTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7A7D252856104F5084D8F44 /* TimeTextTests.swift */; };
+		2CA29539CBB5E75A3828D4D2 /* Session.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F889D0C1974F69AC29BB924 /* Session.swift */; };
+		354FBC486EA0D862576AADBC /* Typography.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CDDA86938BB6733C15DF352 /* Typography.swift */; };
+		36F37D5F3E55FB2FF262BE84 /* SwitcherTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C2C68DD7A8C71BC3A52D86B /* SwitcherTests.swift */; };
+		38ACA64A718D5CA8C12F2754 /* HookEvent.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0D06E185D942779E357AFCC /* HookEvent.swift */; };
+		5023A9EAA861F14C4B40CD25 /* PreviewRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E1CE934FE81E5F8C85A782F /* PreviewRenderer.swift */; };
+		56C158F7C5A58FF84FA610D1 /* HookInstallerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7752FEF457D0679119AE46D6 /* HookInstallerTests.swift */; };
+		5A463681C1C2F0044FD15749 /* UnixSocket.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AFDF842E38D5A919C1520E3 /* UnixSocket.swift */; };
+		5B46F3E1B831751736714211 /* DesktopSessionIndex.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C6D34F72F63DA44C1FC46E9 /* DesktopSessionIndex.swift */; };
+		5EAE896812B93F475B620E9B /* InterVariable.ttf in Resources */ = {isa = PBXBuildFile; fileRef = B9CC33CDF25485C15EA9B787 /* InterVariable.ttf */; };
+		6139A4748E67C7D0CE1145DA /* NotchController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E2C9B474401FB7C07508DFA /* NotchController.swift */; };
+		62CDBE034BE737DC89FB2014 /* HookServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B869D2AE31850727111D553 /* HookServer.swift */; };
+		6B84C0FE44C01D16D9B6DF50 /* NotchRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8C9E6434FB1865123CBB919 /* NotchRootView.swift */; };
+		82D6F4B0AC8C9A8897ACCDF5 /* Wire.swift in Sources */ = {isa = PBXBuildFile; fileRef = 248812B137AF5245BDA8BD66 /* Wire.swift */; };
+		852FAFE9A6BD9ACD90764B84 /* HookInstaller.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF1B2D7CA32C62E4036B65EB /* HookInstaller.swift */; };
+		8A6B99D9101582300264A8CE /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEBA34F111CA66C3D4F32E41 /* main.swift */; };
+		8AD6BBEA47262F224D65FA8B /* NotchShape.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F1E791CEF153C0606A3F096 /* NotchShape.swift */; };
+		93544ABDC81F829A31DAF225 /* TerminalTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = F33359E77597156220C09CA0 /* TerminalTab.swift */; };
+		99D6AFB01B196A3EB0E3C5C9 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 297B6EEC0CF30AE154FC5E35 /* AppDelegate.swift */; };
+		9E19CC14DB8358CE8A3C0001 /* Controls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99AAC025AB61917DB9E10A41 /* Controls.swift */; };
+		A1260B3BA43060D6A1B4DBE2 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E2CDB68A44569871EBCF6910 /* Assets.xcassets */; };
+		A7395CD40B332B1AEC3F7C33 /* SessionStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 011163879187258890EC640B /* SessionStoreTests.swift */; };
+		B181FCFE97823CCBD4E0B2B3 /* SessionSwitcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 109EDCA089C0B6C02895EE22 /* SessionSwitcher.swift */; };
+		BEE3183A47E701A887DE0A15 /* HotKeyCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 169A6A6CB9FB9AD8B8D9EF3F /* HotKeyCenter.swift */; };
+		C3A8108F8AC2DCEADA041A45 /* SettingsPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66DFBCFFD9F461EAD2D2FE54 /* SettingsPage.swift */; };
+		C7995827FB8D005D7D8D229B /* RegistryWatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47C7BCFCD7775DD1C4FE61EB /* RegistryWatcher.swift */; };
+		E2BC9F01C45945D0CD3255B3 /* Wire.swift in Sources */ = {isa = PBXBuildFile; fileRef = 248812B137AF5245BDA8BD66 /* Wire.swift */; };
+		EC5766479601554B1BF8E9FF /* HookRoundTripTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E829C5F79F91E477730EA56F /* HookRoundTripTests.swift */; };
+		F2FEB2A25D1D9FDB2AF8E437 /* SessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 312846EC2B2E1C086BD5105E /* SessionStore.swift */; };
+		F6879CCA57114DDD746AAD22 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = F93A7EBB6EA1FEC4A2621F43 /* main.swift */; };
+		F902E7003065E0EB9A6111B7 /* TimeText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 874CD39552DBFBECE33A9A2C /* TimeText.swift */; };
+		FDB03833032DD5969078EE33 /* DebugLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D7D2CCEE2610780C6A41909 /* DebugLog.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		3B560269FDEA20604C865C1E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6C2AEF8CBC96297109940F8B /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 66FFAA85D310F67FED76AE64;
+			remoteInfo = "nananotch-hook";
+		};
+		7B7BCD70DB35D760362F8A47 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6C2AEF8CBC96297109940F8B /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4B69388C2D1B832B70DDD3C4;
+			remoteInfo = Nananotch;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		3A13112B796D3DC421175F75 /* Embed Dependencies */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 6;
+			files = (
+				05D41E2FDBB5CC1C1057BA44 /* nananotch-hook in Embed Dependencies */,
+			);
+			name = "Embed Dependencies";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		011163879187258890EC640B /* SessionStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionStoreTests.swift; sourceTree = "<group>"; };
+		0B869D2AE31850727111D553 /* HookServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HookServer.swift; sourceTree = "<group>"; };
+		0D7D2CCEE2610780C6A41909 /* DebugLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugLog.swift; sourceTree = "<group>"; };
+		109EDCA089C0B6C02895EE22 /* SessionSwitcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionSwitcher.swift; sourceTree = "<group>"; };
+		169A6A6CB9FB9AD8B8D9EF3F /* HotKeyCenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotKeyCenter.swift; sourceTree = "<group>"; };
+		1AFDF842E38D5A919C1520E3 /* UnixSocket.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnixSocket.swift; sourceTree = "<group>"; };
+		248812B137AF5245BDA8BD66 /* Wire.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Wire.swift; sourceTree = "<group>"; };
+		297B6EEC0CF30AE154FC5E35 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		2C2C68DD7A8C71BC3A52D86B /* SwitcherTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwitcherTests.swift; sourceTree = "<group>"; };
+		2CDDA86938BB6733C15DF352 /* Typography.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Typography.swift; sourceTree = "<group>"; };
+		2CE8B1085666DFFE85DEBB7C /* Nananotch.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Nananotch.entitlements; sourceTree = "<group>"; };
+		312846EC2B2E1C086BD5105E /* SessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionStore.swift; sourceTree = "<group>"; };
+		47C7BCFCD7775DD1C4FE61EB /* RegistryWatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegistryWatcher.swift; sourceTree = "<group>"; };
+		570EEC0243BD302B51662FCD /* Inter-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Inter-LICENSE.txt"; sourceTree = "<group>"; };
+		58056339372AD2B1B389614C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		5E1CE934FE81E5F8C85A782F /* PreviewRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewRenderer.swift; sourceTree = "<group>"; };
+		66DFBCFFD9F461EAD2D2FE54 /* SettingsPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsPage.swift; sourceTree = "<group>"; };
+		6AEA74F50ADDABD1C137A80C /* ClaudeLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeLink.swift; sourceTree = "<group>"; };
+		6C6D34F72F63DA44C1FC46E9 /* DesktopSessionIndex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesktopSessionIndex.swift; sourceTree = "<group>"; };
+		6E2C9B474401FB7C07508DFA /* NotchController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchController.swift; sourceTree = "<group>"; };
+		6F1E791CEF153C0606A3F096 /* NotchShape.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchShape.swift; sourceTree = "<group>"; };
+		7752FEF457D0679119AE46D6 /* HookInstallerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HookInstallerTests.swift; sourceTree = "<group>"; };
+		7C1B9FD07E2FB56D84F27F2E /* JSONValue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JSONValue.swift; sourceTree = "<group>"; };
+		874CD39552DBFBECE33A9A2C /* TimeText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeText.swift; sourceTree = "<group>"; };
+		8B164719478C46250A6D9FCD /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		8F889D0C1974F69AC29BB924 /* Session.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Session.swift; sourceTree = "<group>"; };
+		8FBBD310FB67E755CC37AF6D /* NananotchTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = NananotchTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		9023B2EA2AD6ECDCDB109BCA /* nananotch-hook */ = {isa = PBXFileReference; includeInIndex = 0; path = "nananotch-hook"; sourceTree = BUILT_PRODUCTS_DIR; };
+		982FFA4F2EB405EF19E33CE7 /* SessionsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionsSection.swift; sourceTree = "<group>"; };
+		99AAC025AB61917DB9E10A41 /* Controls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Controls.swift; sourceTree = "<group>"; };
+		A0C733B88F826EA4530A462F /* Nananotch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Nananotch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AF1B2D7CA32C62E4036B65EB /* HookInstaller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HookInstaller.swift; sourceTree = "<group>"; };
+		B7A7D252856104F5084D8F44 /* TimeTextTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeTextTests.swift; sourceTree = "<group>"; };
+		B9CC33CDF25485C15EA9B787 /* InterVariable.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = InterVariable.ttf; sourceTree = "<group>"; };
+		BEBA34F111CA66C3D4F32E41 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		C8C9E6434FB1865123CBB919 /* NotchRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchRootView.swift; sourceTree = "<group>"; };
+		E0D06E185D942779E357AFCC /* HookEvent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HookEvent.swift; sourceTree = "<group>"; };
+		E2CDB68A44569871EBCF6910 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		E829C5F79F91E477730EA56F /* HookRoundTripTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HookRoundTripTests.swift; sourceTree = "<group>"; };
+		F33359E77597156220C09CA0 /* TerminalTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalTab.swift; sourceTree = "<group>"; };
+		F93A7EBB6EA1FEC4A2621F43 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		FBB1BD72B508EC82545679ED /* ProcessTree.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessTree.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		0D6D53330261D34C331B0320 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				9023B2EA2AD6ECDCDB109BCA /* nananotch-hook */,
+				A0C733B88F826EA4530A462F /* Nananotch.app */,
+				8FBBD310FB67E755CC37AF6D /* NananotchTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		15E8F2BBB936E335B09341FA /* Nananotch */ = {
+			isa = PBXGroup;
+			children = (
+				297B6EEC0CF30AE154FC5E35 /* AppDelegate.swift */,
+				E2CDB68A44569871EBCF6910 /* Assets.xcassets */,
+				58056339372AD2B1B389614C /* Info.plist */,
+				F93A7EBB6EA1FEC4A2621F43 /* main.swift */,
+				2CE8B1085666DFFE85DEBB7C /* Nananotch.entitlements */,
+				ABA4B95DB2F11A039316B0B5 /* Model */,
+				55713E9D62843D2AA87339D2 /* Notch */,
+				209CEAE1AFC328F42245F2A6 /* Resources */,
+				EB1EAE0C0FDAF9C1F87EF417 /* Services */,
+				344CA186A6B8EF64014B110A /* Views */,
+			);
+			path = Nananotch;
+			sourceTree = "<group>";
+		};
+		209CEAE1AFC328F42245F2A6 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				570EEC0243BD302B51662FCD /* Inter-LICENSE.txt */,
+				B9CC33CDF25485C15EA9B787 /* InterVariable.ttf */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		344CA186A6B8EF64014B110A /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				99AAC025AB61917DB9E10A41 /* Controls.swift */,
+				982FFA4F2EB405EF19E33CE7 /* SessionsSection.swift */,
+				66DFBCFFD9F461EAD2D2FE54 /* SettingsPage.swift */,
+				2CDDA86938BB6733C15DF352 /* Typography.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		55713E9D62843D2AA87339D2 /* Notch */ = {
+			isa = PBXGroup;
+			children = (
+				6E2C9B474401FB7C07508DFA /* NotchController.swift */,
+				C8C9E6434FB1865123CBB919 /* NotchRootView.swift */,
+				6F1E791CEF153C0606A3F096 /* NotchShape.swift */,
+				5E1CE934FE81E5F8C85A782F /* PreviewRenderer.swift */,
+			);
+			path = Notch;
+			sourceTree = "<group>";
+		};
+		ABA4B95DB2F11A039316B0B5 /* Model */ = {
+			isa = PBXGroup;
+			children = (
+				8B164719478C46250A6D9FCD /* AppModel.swift */,
+				E0D06E185D942779E357AFCC /* HookEvent.swift */,
+				8F889D0C1974F69AC29BB924 /* Session.swift */,
+				312846EC2B2E1C086BD5105E /* SessionStore.swift */,
+				109EDCA089C0B6C02895EE22 /* SessionSwitcher.swift */,
+				874CD39552DBFBECE33A9A2C /* TimeText.swift */,
+			);
+			path = Model;
+			sourceTree = "<group>";
+		};
+		B2C10FA81DEACE9D10F192C8 = {
+			isa = PBXGroup;
+			children = (
+				15E8F2BBB936E335B09341FA /* Nananotch */,
+				DEA838FA1147415F4F5C7084 /* NananotchHook */,
+				EACB08F755BE4D46E60DCB3B /* NananotchTests */,
+				D0769A6E959CBB2030F2AD44 /* Shared */,
+				0D6D53330261D34C331B0320 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		D0769A6E959CBB2030F2AD44 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				1AFDF842E38D5A919C1520E3 /* UnixSocket.swift */,
+				248812B137AF5245BDA8BD66 /* Wire.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		DEA838FA1147415F4F5C7084 /* NananotchHook */ = {
+			isa = PBXGroup;
+			children = (
+				BEBA34F111CA66C3D4F32E41 /* main.swift */,
+			);
+			path = NananotchHook;
+			sourceTree = "<group>";
+		};
+		EACB08F755BE4D46E60DCB3B /* NananotchTests */ = {
+			isa = PBXGroup;
+			children = (
+				7752FEF457D0679119AE46D6 /* HookInstallerTests.swift */,
+				E829C5F79F91E477730EA56F /* HookRoundTripTests.swift */,
+				011163879187258890EC640B /* SessionStoreTests.swift */,
+				2C2C68DD7A8C71BC3A52D86B /* SwitcherTests.swift */,
+				B7A7D252856104F5084D8F44 /* TimeTextTests.swift */,
+			);
+			path = NananotchTests;
+			sourceTree = "<group>";
+		};
+		EB1EAE0C0FDAF9C1F87EF417 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				6AEA74F50ADDABD1C137A80C /* ClaudeLink.swift */,
+				0D7D2CCEE2610780C6A41909 /* DebugLog.swift */,
+				6C6D34F72F63DA44C1FC46E9 /* DesktopSessionIndex.swift */,
+				AF1B2D7CA32C62E4036B65EB /* HookInstaller.swift */,
+				0B869D2AE31850727111D553 /* HookServer.swift */,
+				169A6A6CB9FB9AD8B8D9EF3F /* HotKeyCenter.swift */,
+				7C1B9FD07E2FB56D84F27F2E /* JSONValue.swift */,
+				FBB1BD72B508EC82545679ED /* ProcessTree.swift */,
+				47C7BCFCD7775DD1C4FE61EB /* RegistryWatcher.swift */,
+				F33359E77597156220C09CA0 /* TerminalTab.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		4B69388C2D1B832B70DDD3C4 /* Nananotch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E4FCE9DB445F967BE5C01257 /* Build configuration list for PBXNativeTarget "Nananotch" */;
+			buildPhases = (
+				152BE3A73B15E92777165213 /* Sources */,
+				5278215B210CA3EABBC40B6C /* Resources */,
+				3A13112B796D3DC421175F75 /* Embed Dependencies */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A1BA950439BC59FF613F57A4 /* PBXTargetDependency */,
+			);
+			name = Nananotch;
+			packageProductDependencies = (
+			);
+			productName = Nananotch;
+			productReference = A0C733B88F826EA4530A462F /* Nananotch.app */;
+			productType = "com.apple.product-type.application";
+		};
+		66FFAA85D310F67FED76AE64 /* nananotch-hook */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F9A5DEE5C943274BE5751B2B /* Build configuration list for PBXNativeTarget "nananotch-hook" */;
+			buildPhases = (
+				50846A708C37C628B0CC3A3D /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "nananotch-hook";
+			packageProductDependencies = (
+			);
+			productName = "nananotch-hook";
+			productReference = 9023B2EA2AD6ECDCDB109BCA /* nananotch-hook */;
+			productType = "com.apple.product-type.tool";
+		};
+		6B1BD1DF88A0F5BE8E5EF038 /* NananotchTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B07734E5D259B2720DA9514B /* Build configuration list for PBXNativeTarget "NananotchTests" */;
+			buildPhases = (
+				D96D3032DBD1AFFA0BF1545D /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				437BC6EE12725CFE6E2ADCF1 /* PBXTargetDependency */,
+			);
+			name = NananotchTests;
+			packageProductDependencies = (
+			);
+			productName = NananotchTests;
+			productReference = 8FBBD310FB67E755CC37AF6D /* NananotchTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		6C2AEF8CBC96297109940F8B /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					4B69388C2D1B832B70DDD3C4 = {
+						ProvisioningStyle = Automatic;
+					};
+					66FFAA85D310F67FED76AE64 = {
+						ProvisioningStyle = Automatic;
+					};
+					6B1BD1DF88A0F5BE8E5EF038 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 22F05A56CF7FAB11E34CBE70 /* Build configuration list for PBXProject "Nananotch" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = B2C10FA81DEACE9D10F192C8;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 0D6D53330261D34C331B0320 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				4B69388C2D1B832B70DDD3C4 /* Nananotch */,
+				6B1BD1DF88A0F5BE8E5EF038 /* NananotchTests */,
+				66FFAA85D310F67FED76AE64 /* nananotch-hook */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		5278215B210CA3EABBC40B6C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A1260B3BA43060D6A1B4DBE2 /* Assets.xcassets in Resources */,
+				1B7CBD4261AABABDC45F0045 /* Inter-LICENSE.txt in Resources */,
+				5EAE896812B93F475B620E9B /* InterVariable.ttf in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		152BE3A73B15E92777165213 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				99D6AFB01B196A3EB0E3C5C9 /* AppDelegate.swift in Sources */,
+				0FEFF05429B14297B2150586 /* AppModel.swift in Sources */,
+				0F7176793B7B2192DD4B5029 /* ClaudeLink.swift in Sources */,
+				9E19CC14DB8358CE8A3C0001 /* Controls.swift in Sources */,
+				FDB03833032DD5969078EE33 /* DebugLog.swift in Sources */,
+				5B46F3E1B831751736714211 /* DesktopSessionIndex.swift in Sources */,
+				38ACA64A718D5CA8C12F2754 /* HookEvent.swift in Sources */,
+				852FAFE9A6BD9ACD90764B84 /* HookInstaller.swift in Sources */,
+				62CDBE034BE737DC89FB2014 /* HookServer.swift in Sources */,
+				BEE3183A47E701A887DE0A15 /* HotKeyCenter.swift in Sources */,
+				09C8C815EB158A82D56142E0 /* JSONValue.swift in Sources */,
+				6139A4748E67C7D0CE1145DA /* NotchController.swift in Sources */,
+				6B84C0FE44C01D16D9B6DF50 /* NotchRootView.swift in Sources */,
+				8AD6BBEA47262F224D65FA8B /* NotchShape.swift in Sources */,
+				5023A9EAA861F14C4B40CD25 /* PreviewRenderer.swift in Sources */,
+				29704C511CF3F2C842C9B46F /* ProcessTree.swift in Sources */,
+				C7995827FB8D005D7D8D229B /* RegistryWatcher.swift in Sources */,
+				2CA29539CBB5E75A3828D4D2 /* Session.swift in Sources */,
+				F2FEB2A25D1D9FDB2AF8E437 /* SessionStore.swift in Sources */,
+				B181FCFE97823CCBD4E0B2B3 /* SessionSwitcher.swift in Sources */,
+				181BD48AA2B907D30E415844 /* SessionsSection.swift in Sources */,
+				C3A8108F8AC2DCEADA041A45 /* SettingsPage.swift in Sources */,
+				93544ABDC81F829A31DAF225 /* TerminalTab.swift in Sources */,
+				F902E7003065E0EB9A6111B7 /* TimeText.swift in Sources */,
+				354FBC486EA0D862576AADBC /* Typography.swift in Sources */,
+				1279FB239152E8DFB8D04851 /* UnixSocket.swift in Sources */,
+				E2BC9F01C45945D0CD3255B3 /* Wire.swift in Sources */,
+				F6879CCA57114DDD746AAD22 /* main.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		50846A708C37C628B0CC3A3D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5A463681C1C2F0044FD15749 /* UnixSocket.swift in Sources */,
+				82D6F4B0AC8C9A8897ACCDF5 /* Wire.swift in Sources */,
+				8A6B99D9101582300264A8CE /* main.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D96D3032DBD1AFFA0BF1545D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				56C158F7C5A58FF84FA610D1 /* HookInstallerTests.swift in Sources */,
+				EC5766479601554B1BF8E9FF /* HookRoundTripTests.swift in Sources */,
+				A7395CD40B332B1AEC3F7C33 /* SessionStoreTests.swift in Sources */,
+				36F37D5F3E55FB2FF262BE84 /* SwitcherTests.swift in Sources */,
+				2AA033661BA89AB2A0F00B71 /* TimeTextTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		437BC6EE12725CFE6E2ADCF1 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 4B69388C2D1B832B70DDD3C4 /* Nananotch */;
+			targetProxy = 7B7BCD70DB35D760362F8A47 /* PBXContainerItemProxy */;
+		};
+		A1BA950439BC59FF613F57A4 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 66FFAA85D310F67FED76AE64 /* nananotch-hook */;
+			targetProxy = 3B560269FDEA20604C865C1E /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		03A3660E8A9F17801D2CFEBA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				COMBINE_HIDPI_IMAGES = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = uk.co.jordanm.Nananotch.hook;
+				PRODUCT_NAME = "nananotch-hook";
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		16E278FCEA5E716B1EB58039 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		1E54D1E6E5409DC6C10DA2B5 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = uk.co.jordanm.NananotchTests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Nananotch.app/Contents/MacOS/Nananotch";
+			};
+			name = Release;
+		};
+		232262974CA2B2A1BAA8D5D6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Nananotch/Nananotch.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_APP_SANDBOX = NO;
+				INFOPLIST_FILE = Nananotch/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = uk.co.jordanm.Nananotch;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		4236E840F81C7A352DE5F089 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Nananotch/Nananotch.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_APP_SANDBOX = NO;
+				INFOPLIST_FILE = Nananotch/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = uk.co.jordanm.Nananotch;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		534BE75DDC7EBDB815FC2B42 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		C339B78AAE49889875F19E92 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				COMBINE_HIDPI_IMAGES = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = uk.co.jordanm.Nananotch.hook;
+				PRODUCT_NAME = "nananotch-hook";
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		D13EB07C061A13D7C6B2CAAA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = uk.co.jordanm.NananotchTests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Nananotch.app/Contents/MacOS/Nananotch";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		22F05A56CF7FAB11E34CBE70 /* Build configuration list for PBXProject "Nananotch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				16E278FCEA5E716B1EB58039 /* Debug */,
+				534BE75DDC7EBDB815FC2B42 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		B07734E5D259B2720DA9514B /* Build configuration list for PBXNativeTarget "NananotchTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D13EB07C061A13D7C6B2CAAA /* Debug */,
+				1E54D1E6E5409DC6C10DA2B5 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		E4FCE9DB445F967BE5C01257 /* Build configuration list for PBXNativeTarget "Nananotch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4236E840F81C7A352DE5F089 /* Debug */,
+				232262974CA2B2A1BAA8D5D6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F9A5DEE5C943274BE5751B2B /* Build configuration list for PBXNativeTarget "nananotch-hook" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				03A3660E8A9F17801D2CFEBA /* Debug */,
+				C339B78AAE49889875F19E92 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 6C2AEF8CBC96297109940F8B /* Project object */;
+}
