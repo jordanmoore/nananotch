@@ -14,6 +14,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Unit tests load inside the app; they want its code, not a live panel.
         guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
 
+        // Started by the copy it has just replaced, it lets that one go first.
+        start(after: UpdateInstaller.predecessor(in: CommandLine.arguments), noLaterThan: Date().addingTimeInterval(10))
+    }
+
+    private func start(after predecessor: pid_t?, noLaterThan deadline: Date) {
+        if let predecessor, ProcessTree.isAlive(predecessor), Date() < deadline {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
+                self?.start(after: predecessor, noLaterThan: deadline)
+            }
+            return
+        }
+
         // One panel is enough. A second copy steps aside.
         if let identifier = Bundle.main.bundleIdentifier {
             let others = NSRunningApplication.runningApplications(withBundleIdentifier: identifier)
@@ -31,6 +43,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         #if DEBUG
         installDebugSignals()
+        // Run with `--install-update`, it looks for a newer release and
+        // installs it without Settings being opened.
+        if CommandLine.arguments.contains("--install-update") { model.debugInstallUpdate() }
         #endif
     }
 

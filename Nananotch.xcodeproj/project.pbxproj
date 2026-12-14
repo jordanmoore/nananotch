@@ -37,6 +37,7 @@
 		6B84C0FE44C01D16D9B6DF50 /* NotchRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8C9E6434FB1865123CBB919 /* NotchRootView.swift */; };
 		7024E7120C1FCA8AF28BB391 /* SoundsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FB588D63D0411203CF78696 /* SoundsTests.swift */; };
 		78822CC95214D9D135D8A3C8 /* select-up-3.caf in Resources */ = {isa = PBXBuildFile; fileRef = 98FFF728EB66EAF91BE64B53 /* select-up-3.caf */; };
+		7D97165657CF7E4C77DFDF24 /* UpdateInstaller.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7B44691ED3E76B1596DD377 /* UpdateInstaller.swift */; };
 		82D6F4B0AC8C9A8897ACCDF5 /* Wire.swift in Sources */ = {isa = PBXBuildFile; fileRef = 248812B137AF5245BDA8BD66 /* Wire.swift */; };
 		852FAFE9A6BD9ACD90764B84 /* HookInstaller.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF1B2D7CA32C62E4036B65EB /* HookInstaller.swift */; };
 		89479906408F07C78612AEF3 /* select-down-2.caf in Resources */ = {isa = PBXBuildFile; fileRef = BFF873D14A4E0F4D737BEEE7 /* select-down-2.caf */; };
@@ -59,6 +60,7 @@
 		F2FEB2A25D1D9FDB2AF8E437 /* SessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 312846EC2B2E1C086BD5105E /* SessionStore.swift */; };
 		F6879CCA57114DDD746AAD22 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = F93A7EBB6EA1FEC4A2621F43 /* main.swift */; };
 		F902E7003065E0EB9A6111B7 /* TimeText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 874CD39552DBFBECE33A9A2C /* TimeText.swift */; };
+		FD83EE2BC3CF08F29F267456 /* UpdateInstallerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E8986D725568F2A0716C46F /* UpdateInstallerTests.swift */; };
 		FDB03833032DD5969078EE33 /* DebugLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D7D2CCEE2610780C6A41909 /* DebugLog.swift */; };
 /* End PBXBuildFile section */
 
@@ -120,6 +122,7 @@
 		6F1E791CEF153C0606A3F096 /* NotchShape.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchShape.swift; sourceTree = "<group>"; };
 		7752FEF457D0679119AE46D6 /* HookInstallerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HookInstallerTests.swift; sourceTree = "<group>"; };
 		7C1B9FD07E2FB56D84F27F2E /* JSONValue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JSONValue.swift; sourceTree = "<group>"; };
+		7E8986D725568F2A0716C46F /* UpdateInstallerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateInstallerTests.swift; sourceTree = "<group>"; };
 		813064C0CC44B00DCF94454A /* attention.caf */ = {isa = PBXFileReference; path = attention.caf; sourceTree = "<group>"; };
 		874CD39552DBFBECE33A9A2C /* TimeText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeText.swift; sourceTree = "<group>"; };
 		8B164719478C46250A6D9FCD /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
@@ -138,6 +141,7 @@
 		BEBA34F111CA66C3D4F32E41 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
 		BFF873D14A4E0F4D737BEEE7 /* select-down-2.caf */ = {isa = PBXFileReference; path = "select-down-2.caf"; sourceTree = "<group>"; };
 		C8C9E6434FB1865123CBB919 /* NotchRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchRootView.swift; sourceTree = "<group>"; };
+		D7B44691ED3E76B1596DD377 /* UpdateInstaller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateInstaller.swift; sourceTree = "<group>"; };
 		D90F5766B1DDF4D2B9DE1F7F /* select-up-2.caf */ = {isa = PBXFileReference; path = "select-up-2.caf"; sourceTree = "<group>"; };
 		E06321B298C7CD265871DEC4 /* ready.caf */ = {isa = PBXFileReference; path = ready.caf; sourceTree = "<group>"; };
 		E0D06E185D942779E357AFCC /* HookEvent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HookEvent.swift; sourceTree = "<group>"; };
@@ -278,6 +282,7 @@
 				2C2C68DD7A8C71BC3A52D86B /* SwitcherTests.swift */,
 				B7A7D252856104F5084D8F44 /* TimeTextTests.swift */,
 				AA004C8F9CE7148C7F8F85E6 /* UpdateCheckerTests.swift */,
+				7E8986D725568F2A0716C46F /* UpdateInstallerTests.swift */,
 			);
 			path = NananotchTests;
 			sourceTree = "<group>";
@@ -297,6 +302,7 @@
 				1C5D5292F2BEADA92E5F92B9 /* Sounds.swift */,
 				F33359E77597156220C09CA0 /* TerminalTab.swift */,
 				FEE9E9133A138DC06A564897 /* UpdateChecker.swift */,
+				D7B44691ED3E76B1596DD377 /* UpdateInstaller.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -455,6 +461,7 @@
 				354FBC486EA0D862576AADBC /* Typography.swift in Sources */,
 				1279FB239152E8DFB8D04851 /* UnixSocket.swift in Sources */,
 				6449A1440B2F7AED3F19CB42 /* UpdateChecker.swift in Sources */,
+				7D97165657CF7E4C77DFDF24 /* UpdateInstaller.swift in Sources */,
 				E2BC9F01C45945D0CD3255B3 /* Wire.swift in Sources */,
 				F6879CCA57114DDD746AAD22 /* main.swift in Sources */,
 			);
@@ -481,6 +488,7 @@
 				36F37D5F3E55FB2FF262BE84 /* SwitcherTests.swift in Sources */,
 				2AA033661BA89AB2A0F00B71 /* TimeTextTests.swift in Sources */,
 				ACCF5415DBF98E069DAF2FEB /* UpdateCheckerTests.swift in Sources */,
+				FD83EE2BC3CF08F29F267456 /* UpdateInstallerTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -551,7 +559,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 7;
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -572,7 +580,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 0.2.4;
+				MARKETING_VERSION = 0.2.5;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -671,7 +679,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 7;
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -686,7 +694,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 0.2.4;
+				MARKETING_VERSION = 0.2.5;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";

@@ -11,6 +11,11 @@
 # signs with that certificate from the keychain. Add NOTARY_PROFILE, the name
 # of a profile saved with `xcrun notarytool store-credentials`, and the zip is
 # sent to Apple to be notarised and the ticket stapled to the app.
+#
+# Either way the zip is then signed with the update key from the keychain,
+# into dist/Nananotch.zip.sig, which goes on the release beside the zip.
+# Copies of the app already installed take a release as an update only with
+# that signature. `swift scripts/update-key.swift generate` makes the key.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -44,7 +49,25 @@ if [[ "$identity" != "-" && -n "${NOTARY_PROFILE:-}" ]]; then
   ditto -c -k --keepParent "$app" "$zip"
 fi
 
+# Signed last, so that the signature is of the zip as it goes out.
+signature="$zip.sig"
+rm -f "$signature"
+trusted=$(sed -n 's/.*static let signingKey = "\(.*\)".*/\1/p' Nananotch/Services/UpdateInstaller.swift)
+if kept=$(swift scripts/update-key.swift public 2>/dev/null); then
+  if [[ "$kept" != "$trusted" ]]; then
+    echo "The update key in the keychain isn't the one the app trusts. Nothing was signed." >&2
+    exit 1
+  fi
+  swift scripts/update-key.swift sign "$zip" > "$signature"
+  swift scripts/update-key.swift verify "$zip" "$signature" "$trusted"
+fi
+
 version=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$app/Contents/Info.plist")
 echo "Nananotch $version → $zip"
 echo "Signed: $([[ "$identity" == "-" ]] && echo "ad hoc" || echo "$identity")"
+if [[ -f "$signature" ]]; then
+  echo "Signed for updates → $signature"
+else
+  echo "Not signed for updates: there's no update key in the keychain, so installed copies won't take this zip." >&2
+fi
 shasum -a 256 "$zip"

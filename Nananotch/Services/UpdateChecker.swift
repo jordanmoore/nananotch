@@ -50,14 +50,36 @@ enum UpdateState: Equatable {
     case failed
 }
 
+/// A release as GitHub describes it.
+struct Release: Equatable {
+    /// Its tag, such as "v0.2.0".
+    let tag: String
+    /// The SHA-256 GitHub gives for the zip attached to it, in lowercase hex.
+    /// Nil when it gives none.
+    let digest: String?
+}
+
 /// Finds out whether a newer version has been released. It asks GitHub for
 /// the latest release of the app's own repository and reads the version from
-/// its tag. That one request is all the app ever sends anywhere: it carries
-/// the app's name and version and nothing else.
+/// its tag. The request carries the app's name and version and nothing else.
+/// Apart from downloading a release when you ask it to update, that is all
+/// the app ever sends anywhere.
 enum UpdateChecker {
     /// Where the latest release is offered for download. Opened in the browser.
     static let releasePage = URL(string: "https://github.com/jordanmoore/nananotch/releases/latest")!
     private static let endpoint = URL(string: "https://api.github.com/repos/jordanmoore/nananotch/releases/latest")!
+
+    /// The name the app's zip has on every release.
+    static let archiveName = "Nananotch.zip"
+
+    #if DEBUG
+    /// A folder to take releases from instead of GitHub, for trying an update
+    /// without publishing one: it holds `latest.json`, in the shape of
+    /// GitHub's answer, and the zip.
+    static var standIn: URL? {
+        ProcessInfo.processInfo.environment["NANANOTCH_UPDATE_SOURCE"].map { URL(fileURLWithPath: $0, isDirectory: true) }
+    }
+    #endif
 
     /// How often the app looks by itself.
     static let interval: TimeInterval = 24 * 60 * 60
@@ -66,11 +88,29 @@ enum UpdateChecker {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
     }
 
-    /// The tag of the latest release in GitHub's answer.
-    static func latestTag(in data: Data) -> String? {
+    /// The latest release in GitHub's answer. Nil when the answer has no tag
+    /// that reads as a version.
+    static func latestRelease(in data: Data) -> Release? {
         guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let tag = object["tag_name"] as? String, AppVersion(tag) != nil else { return nil }
-        return tag
+        let assets = object["assets"] as? [[String: Any]] ?? []
+        let archive = assets.first { $0["name"] as? String == archiveName }
+        return Release(tag: tag, digest: (archive?["digest"] as? String).flatMap(sha256))
+    }
+
+    /// The tag of the latest release in GitHub's answer.
+    static func latestTag(in data: Data) -> String? {
+        latestRelease(in: data)?.tag
+    }
+
+    /// The hex of a digest written as GitHub writes it, "sha256:" and 64
+    /// hex digits. Nil for anything else.
+    static func sha256(_ digest: String) -> String? {
+        let prefix = "sha256:"
+        guard digest.hasPrefix(prefix) else { return nil }
+        let hex = digest.dropFirst(prefix.count).lowercased()
+        guard hex.count == 64, hex.allSatisfy({ $0.isHexDigit }) else { return nil }
+        return hex
     }
 
     /// What a release's tag means for the version that's running. Nil when
@@ -89,7 +129,12 @@ enum UpdateChecker {
     }
 
     /// Asks GitHub. Nil when there's no answer, or none that makes sense.
-    static func fetchLatestTag() async -> String? {
+    static func fetchLatest() async -> Release? {
+        #if DEBUG
+        if let standIn {
+            return (try? Data(contentsOf: standIn.appendingPathComponent("latest.json"))).flatMap(latestRelease)
+        }
+        #endif
         var request = URLRequest(url: endpoint, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
         request.setValue("Nananotch/\(installed)", forHTTPHeaderField: "User-Agent")
@@ -98,6 +143,10 @@ enum UpdateChecker {
         defer { session.finishTasksAndInvalidate() }
         guard let (data, response) = try? await session.data(for: request),
               (response as? HTTPURLResponse)?.statusCode == 200 else { return nil }
-        return latestTag(in: data)
+        return latestRelease(in: data)
+    }
+
+    static func fetchLatestTag() async -> String? {
+        await fetchLatest()?.tag
     }
 }

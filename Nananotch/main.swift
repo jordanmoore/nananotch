@@ -12,13 +12,26 @@ MainActor.assumeIsolated {
         exit(0)
     }
     // Run with `--check-update`, it asks GitHub for the latest release, says
-    // what it found and exits.
+    // what it found and exits. A newer one it also downloads, checks and
+    // throws away, to say whether it would have gone in.
     if CommandLine.arguments.contains("--check-update") {
         let done = DispatchSemaphore(value: 0)
+        let app = Bundle.main.bundleURL
+        let identifier = Bundle.main.bundleIdentifier ?? ""
         Task.detached {
-            let tag = await UpdateChecker.fetchLatestTag()
-            let state = tag.flatMap { UpdateChecker.state(latest: $0, installed: UpdateChecker.installed) }
-            print("installed \(UpdateChecker.installed), latest \(tag ?? "no answer"): \(state.map { "\($0)" } ?? "unknown")")
+            let release = await UpdateChecker.fetchLatest()
+            let state = release.flatMap { UpdateChecker.state(latest: $0.tag, installed: UpdateChecker.installed) }
+            print("installed \(UpdateChecker.installed), latest \(release?.tag ?? "no answer"): \(state.map { "\($0)" } ?? "unknown")")
+            if let release, case .available = state {
+                do {
+                    let staged = try await UpdateInstaller.stage(release, for: app, identifier: identifier,
+                                                                 installed: UpdateChecker.installed, team: UpdateInstaller.ownTeam)
+                    staged.discard()
+                    print("its zip passes every check\(release.digest == nil ? ", though GitHub gave no checksum for it" : "")")
+                } catch {
+                    print("its zip would not go in: \(error)")
+                }
+            }
             done.signal()
         }
         done.wait()

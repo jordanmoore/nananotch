@@ -95,6 +95,11 @@ final class AppModel: ObservableObject {
     @Published private(set) var playsSounds = UserDefaults.standard.bool(forKey: AppModel.playsSoundsKey)
     /// What's known about a newer version of the app.
     @Published private(set) var update: UpdateState = .unchecked
+    /// Where putting a newer version in has got to, once it's been asked for.
+    @Published private(set) var install: UpdateInstall = .idle
+    /// Whether the copy that's running can be swapped for a newer one where
+    /// it is. Where it can't, the newer one is offered as a download.
+    private(set) var placement = UpdateInstaller.placement(of: Bundle.main.bundleURL)
     @Published var isExpanded = false
     /// True for the moment the panel takes to draw back into the notch. It
     /// stays fully drawn until it's all the way in, then vanishes.
@@ -695,6 +700,77 @@ final class AppModel: ObservableObject {
         NSWorkspace.shared.open(UpdateChecker.releasePage)
     }
 
+    /// Downloads the latest release, puts it in this copy's place and starts
+    /// it. The app goes and comes back as the new version. Until the two
+    /// copies change places nothing on disk is touched, and if the new one
+    /// won't start they change back.
+    func installUpdate() {
+        guard placement == .replaceable else { return openUpdate() }
+        guard !install.isUnderWay, case .available(let version) = update else { return }
+        install = .downloading(version)
+        let app = Bundle.main.bundleURL
+        let identifier = Bundle.main.bundleIdentifier ?? ""
+        let installed = UpdateChecker.installed
+        Task { [weak self] in
+            do {
+                // Asked afresh: what's installed is whatever is latest now,
+                // which may be newer than the version the row was showing.
+                guard let release = await UpdateChecker.fetchLatest() else { throw UpdateFailure.download }
+                guard case .available(let latest) = UpdateChecker.state(latest: release.tag, installed: installed) else {
+                    self?.update = .current
+                    self?.install = .idle
+                    return
+                }
+                UserDefaults.standard.set(release.tag, forKey: Self.latestVersionKey)
+                self?.update = .available(latest)
+                self?.install = .downloading(latest)
+                let staged = try await UpdateInstaller.stage(release, for: app, identifier: identifier,
+                                                             installed: installed, team: UpdateInstaller.ownTeam)
+                guard let self else { return staged.discard() }
+                self.install = .installing(latest)
+                do {
+                    try UpdateInstaller.exchange(app, staged.app)
+                } catch {
+                    staged.discard()
+                    throw UpdateFailure.replace
+                }
+                guard await UpdateInstaller.start(app) else {
+                    try? UpdateInstaller.exchange(app, staged.app)
+                    staged.discard()
+                    throw UpdateFailure.launch
+                }
+                // The folder now holds the copy this process came from.
+                staged.discard()
+                NSApp.terminate(nil)
+            } catch {
+                self?.install = .failed(error as? UpdateFailure ?? .replace)
+            }
+        }
+    }
+
+    #if DEBUG
+    /// Looks for a newer release and installs it, as the two buttons in
+    /// Settings would, saying on standard output how it went.
+    func debugInstallUpdate() {
+        // Said line by line, so that it's there to read while the app runs on.
+        setvbuf(stdout, nil, _IOLBF, 0)
+        Task { [weak self] in
+            guard let release = await UpdateChecker.fetchLatest(),
+                  case .available(let version) = UpdateChecker.state(latest: release.tag, installed: UpdateChecker.installed) else {
+                return print("update: nothing newer")
+            }
+            guard let self else { return }
+            print("update: \(version) found, placement \(self.placement)")
+            self.update = .available(version)
+            self.installUpdate()
+            while self.install.isUnderWay {
+                try? await Task.sleep(nanoseconds: 50_000_000)
+            }
+            print("update: \(self.install)")
+        }
+    }
+    #endif
+
     func setAnimatesPanel(_ animates: Bool) {
         guard animates != animatesPanel else { return }
         // Saved first: the panel reads it as it redraws.
@@ -779,8 +855,11 @@ final class AppModel: ObservableObject {
     /// Fills the model with fixed content for rendering design previews.
     func loadPreview(store: SessionStore, link: HookInstaller.State, expanded: Bool, page: Page = .overview,
                      switcherSteps: Int? = nil, recents: [RecentSession] = [], typed: String? = nil, numbered: Bool = false,
-                     showsRecent: Bool = false, update: UpdateState = .unchecked) {
+                     showsRecent: Bool = false, update: UpdateState = .unchecked,
+                     install: UpdateInstall = .idle, placement: Placement = .replaceable) {
         self.update = update
+        self.install = install
+        self.placement = placement
         playsSounds = false
         showsRowNumbers = numbered
         recentSessions = recents

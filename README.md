@@ -19,9 +19,11 @@ It needs macOS 14 or later, and works with Claude Code in a terminal and in the 
 
 ### Updating
 
-Once a day Nananotch asks GitHub whether there's a newer release. When there is, a small dot appears on the gear, and Settings has a Download button that opens the release page. "Check now" in Settings looks straight away.
+Once a day Nananotch asks GitHub whether there's a newer release. When there is, a small dot appears on the gear, and Settings has an Update button. "Check now" in Settings looks straight away.
 
-Updating is installing again: quit Nananotch, replace it in Applications with the new copy and open it. Releases aren't notarised, so macOS asks for Open Anyway each time.
+Update downloads the release, checks it, puts it in the place of the copy that's running and starts it. The notch goes for a moment and comes back as the new version. Nothing on disk changes until the download has passed its checks, and if the new version won't start, the old one is put back.
+
+That needs Nananotch to be somewhere it can replace itself, which is what step 2 of installing is for. Opened straight from the Downloads folder, macOS runs it from a read-only copy, and the button is Download instead: it opens the release page. Updating is then installing again: quit Nananotch, replace it with the new copy and open it. Releases aren't notarised, so macOS asks for Open Anyway each time you install one by hand.
 
 ## What it shows
 
@@ -82,7 +84,9 @@ The hooks run `nananotch-hook`, a small helper copied to `~/Library/Application 
 
 **Going to a session.** A session hosted by the Claude desktop app is opened with the app's own link for it, `claude://code/continue?session=…`. One running in Terminal brings Terminal forward and selects its tab; macOS asks once whether Nananotch may control Terminal, and if you say no Terminal simply comes forward. One running in Rex brings Rex forward and asks it, with Rex's own command line, to show the session's tab; Rex does that only with Remote Control switched on in its settings, under General. Any other terminal app is brought forward and no more.
 
-**Updates.** Once a day the app sends one request to GitHub's public API, asking for the latest release of this repository. It carries the app's name and version and nothing about you or your sessions, and it is the only thing Nananotch ever sends over the network. To stop it looking by itself, run `defaults write uk.co.jordanm.Nananotch checksForUpdates -bool NO`; "Check now" in Settings still works.
+**Updates.** Once a day the app sends one request to GitHub's public API, asking for the latest release of this repository. Pressing Update asks once more and then downloads that release's zip, and the zip's signature, from GitHub. Each request carries the app's name and version and nothing about you or your sessions, and these are the only things Nananotch ever sends over the network. To stop it looking by itself, run `defaults write uk.co.jordanm.Nananotch checksForUpdates -bool NO`; "Check now" in Settings still works.
+
+The zip is only ever fetched over HTTPS from this repository's releases, and that isn't what it's trusted for. Each release's zip is signed with a key whose private half isn't in this repository or on GitHub. The app carries the public half and refuses a zip without that signature, so changing what GitHub serves isn't enough to get something installed. Before it replaces anything, the zip also has to match the checksum GitHub publishes for it, hold this app at the version that was asked for, and have a code signature that holds together.
 
 **The keyboard.** The shortcut is registered with the system's hot key service, which reports that one shortcut and nothing else. While the list is up, a small invisible window of the app's own holds the keyboard, the way Spotlight's does, and hands it back the moment the list closes. Neither needs Accessibility or Input Monitoring permission, and nothing typed anywhere else is ever seen.
 
@@ -115,7 +119,9 @@ A debug build can draw every state of the panel to PNG files with made-up conten
 build/Build/Products/Debug/Nananotch.app/Contents/MacOS/Nananotch --render /tmp/nananotch-previews
 ```
 
-Run with `--check-update` instead, it asks GitHub for the latest release, prints what it found and exits.
+Run with `--check-update` instead, it asks GitHub for the latest release, prints what it found and exits. A release newer than the build is also downloaded, checked and thrown away, to say whether it would have installed.
+
+An update can be tried without publishing one. With `NANANOTCH_UPDATE_SOURCE` set to a folder that holds a `latest.json` in the shape of GitHub's answer, a `Nananotch.zip` and its `Nananotch.zip.sig`, a debug build takes its releases from there, and run with `--install-update` it installs the one it finds. `NANANOTCH_UPDATE_KEY` gives the public half of the key that trial release is signed with, so the real key needn't sign anything that isn't a release.
 
 ## Release
 
@@ -124,6 +130,14 @@ scripts/release.sh
 ```
 
 builds the app for Intel and Apple silicon and zips it into `dist/Nananotch.zip`, ready to attach to a GitHub release. Keeping that file name means `releases/latest/download/Nananotch.zip` always points at the newest one.
+
+It then signs the zip with the update key into `dist/Nananotch.zip.sig`, which goes on the release beside the zip. Copies already installed take a release as an update only with that file; without it they offer the release as a download. The key's private half lives in the login keychain of whoever makes releases, as a password named "Nananotch update signing key", and nothing prints it. It's worth a copy somewhere safe: with the key lost, a new one has to go out in a release people install by hand.
+
+```sh
+swift scripts/update-key.swift generate
+```
+
+makes a key, once, and prints its public half. A fork that makes its own releases needs its own key, with that public half in `UpdateInstaller.signingKey` and its own repository in the addresses in `UpdateChecker` and `UpdateInstaller`.
 
 By default the app is signed ad hoc, which is why step 3 of installing exists. With a Developer ID certificate from Apple the script signs and notarises it, and that step goes away:
 
@@ -141,7 +155,7 @@ Nananotch/
   Notch/        the window, pointer handling, the panel's outline and root view
   Views/        search, sessions, settings, controls, type and colour
   Model/        sessions and their states, the switcher and search, the app's state
-  Services/     the helper's socket, the session folder, the settings installer, sounds, the update check
+  Services/     the helper's socket, the session folder, the settings installer, sounds, the update check and installer
   Resources/    Inter, the sounds, and their licences
 NananotchHook/  the helper Claude Code runs
 Shared/         what the app and helper agree on

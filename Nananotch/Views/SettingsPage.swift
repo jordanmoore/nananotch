@@ -60,15 +60,28 @@ struct SettingsPage: View {
             }
 
             SettingRow(title: "Updates", detail: updateDetail) {
-                switch model.update {
-                case .available:
+                switch (model.update, model.install) {
+                case (_, .downloading), (_, .installing):
+                    // Still there while it works, so nothing in the row shifts.
+                    NotchButton(title: "Update", kind: .primary) {}
+                        .opacity(0.5)
+                        .allowsHitTesting(false)
+                case (.available, .failed(.download)):
+                    // Worth another go: nothing was wrong but the connection.
+                    NotchButton(title: "Update", kind: .primary) { model.installUpdate() }
+                case (.available, .failed):
                     NotchButton(title: "Download", kind: .primary) { model.openUpdate() }
-                case .checking:
-                    // Still there while it waits, so nothing in the row shifts.
+                case (.available, .idle):
+                    if model.placement == .replaceable {
+                        NotchButton(title: "Update", kind: .primary) { model.installUpdate() }
+                    } else {
+                        NotchButton(title: "Download", kind: .primary) { model.openUpdate() }
+                    }
+                case (.checking, _):
                     NotchButton(title: "Check now") {}
                         .opacity(0.5)
                         .allowsHitTesting(false)
-                case .unchecked, .current, .failed:
+                case (.unchecked, _), (.current, _), (.failed, _):
                     NotchButton(title: "Check now") { model.checkForUpdates() }
                 }
             }
@@ -94,11 +107,24 @@ struct SettingsPage: View {
     }
 
     private var updateDetail: String {
+        switch model.install {
+        case .downloading(let version): return "Downloading version \(version)…"
+        case .installing(let version): return "Installing version \(version)…"
+        case .failed(.download): return "Couldn't download the new version. Try again in a while."
+        case .failed(.rejected): return "The download didn't pass its checks, so nothing was changed. Get it from GitHub instead."
+        case .failed(.replace): return "Nananotch couldn't replace itself here. Download the new version instead."
+        case .failed(.launch): return "The new version wouldn't open, so this one was kept. Download it instead."
+        case .idle: break
+        }
         switch model.update {
         case .unchecked: return model.checksForUpdates ? "Looks for a new version once a day." : "Looks only when you ask."
         case .checking: return "Checking…"
         case .current: return "You have the latest version."
-        case .available(let version): return "Version \(version) is available."
+        case .available(let version):
+            // Run from a download that hasn't been moved, there's nowhere to put the new one.
+            return model.placement == .temporary
+                ? "Version \(version) is available. Move Nananotch to your Applications folder to update from here."
+                : "Version \(version) is available."
         case .failed: return "Couldn't reach GitHub. Try again in a while."
         }
     }
