@@ -53,12 +53,14 @@ On a display without a notch, one is drawn in the middle of the top edge while t
 | Tab, ↓, ↑ | Move through the list. |
 | Return | Opens the picked session. On a prompt, gives the answer shown in white. |
 | Tab, on a prompt | Moves the white button to the next answer. |
-| Space | Goes straight to the session that most needs you, or the most recent one. Once you've moved the pick, it opens that row. The row is marked with a Space key. |
+| Space | Goes straight to the session that most needs you. With none that does, it goes back to the session you were in before this one, so ⌥Tab Space twice takes you there and back. Once you've moved the pick, it opens that row. The row is marked with a Space key. |
 | ⌥ and a number | Hold ⌥ and the rows are numbered. ⌥1 to ⌥9 open that row. |
 | / or just typing | Searches every session. |
 | Esc | Closes the list. |
 
 If the pointer opened the panel, ↓ and ↑ work too once the pointer is on the list, starting from the row it's on.
+
+Nananotch can't see which session an app is showing. It takes you to be in the last session you went to through the notch, or sent a prompt to, when that session's app is the one in front. Sending a prompt only counts once Claude Code is connected.
 
 The shortcut can be switched off in Settings. It can't be changed yet.
 

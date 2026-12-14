@@ -34,6 +34,10 @@ struct Session: Identifiable, Equatable {
     var request: PromptRequest?
 
     var lastHookEvent: Date?
+    /// When you were last in the session: when you last went to it through
+    /// the notch, or sent it a prompt. Nil when neither has happened since
+    /// the app started.
+    var lastVisited: Date?
     /// The tool label in effect before a prompt interrupted it.
     var labelBeforePrompt: String?
 

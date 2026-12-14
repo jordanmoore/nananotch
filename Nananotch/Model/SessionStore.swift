@@ -45,6 +45,8 @@ struct SessionStore {
 
         switch event.name {
         case "UserPromptSubmit":
+            // Sending a prompt is proof of having been there.
+            session.lastVisited = now
             session.turnStarted = now
             session.request = nil
             session.lastMessage = nil
@@ -244,6 +246,41 @@ struct SessionStore {
     /// a turn starting, finishing, or the session going idle.
     var mostRecent: Session? {
         ordered.max { $0.phaseSince < $1.phaseSince }
+    }
+
+    /// Notes that the person has gone to a session.
+    mutating func visit(_ id: String, at date: Date) {
+        sessions[id]?.lastVisited = date
+    }
+
+    /// The session you were in most recently, if you've been in any.
+    var lastVisited: Session? {
+        Self.latestVisit(among: Array(sessions.values))
+    }
+
+    /// Where Space goes: somewhere worth going that isn't where you are.
+    ///
+    /// A session stopped on a decision comes first, even the one you're in:
+    /// nothing moves there until it's answered. Then a finished turn you
+    /// haven't looked at. With nothing asking for you, it's the session you
+    /// were in before this one, so that Space twice takes you there and back.
+    /// Failing all of those, wherever something happened last.
+    ///
+    /// - Parameter here: the session you're taken to be in, if any.
+    func spaceTarget(here: String?) -> Session? {
+        let ordered = ordered
+        if let waiting = ordered.first(where: \.needsAttention) { return waiting }
+        let elsewhere = ordered.filter { $0.id != here }
+        if let unread = elsewhere.first(where: { $0.phase == .finished && !$0.seen }) { return unread }
+        if let before = Self.latestVisit(among: elsewhere) { return before }
+        return elsewhere.max { $0.phaseSince < $1.phaseSince } ?? ordered.first
+    }
+
+    private static func latestVisit(among sessions: [Session]) -> Session? {
+        sessions.filter { $0.lastVisited != nil }.max { first, second in
+            let dates = (first.lastVisited ?? .distantPast, second.lastVisited ?? .distantPast)
+            return dates.0 != dates.1 ? dates.0 < dates.1 : first.id > second.id
+        }
     }
 
     var headline: Headline {

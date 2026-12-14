@@ -282,6 +282,63 @@ final class SessionStoreTests: XCTestCase {
         XCTAssertNil(store.mostPressing)
     }
 
+    func testSpaceGoesBackToTheSessionYouWereInBefore() {
+        var store = SessionStore()
+        store.apply(registry: [entry("a", status: "idle", at: 0), entry("b", status: "idle", at: 10), entry("c", status: "idle", at: 20)], now: start)
+        // Nothing has been visited yet: wherever something happened last.
+        XCTAssertEqual(store.spaceTarget(here: nil)?.id, "c")
+
+        // You go to a, then to b. In b, Space takes you back to a; in a, back to b.
+        store.visit("a", at: start.addingTimeInterval(30))
+        store.visit("b", at: start.addingTimeInterval(40))
+        XCTAssertEqual(store.lastVisited?.id, "b")
+        XCTAssertEqual(store.spaceTarget(here: "b")?.id, "a")
+        store.visit("a", at: start.addingTimeInterval(50))
+        XCTAssertEqual(store.spaceTarget(here: "a")?.id, "b")
+
+        // From some other app, it's the session you were in last.
+        XCTAssertEqual(store.spaceTarget(here: nil)?.id, "a")
+
+        // Sending a prompt counts as being there.
+        store.apply(hook("UserPromptSubmit", session: "c"), now: start.addingTimeInterval(60))
+        XCTAssertEqual(store.lastVisited?.id, "c")
+        store.apply(hook("Stop", session: "c"), now: start.addingTimeInterval(61))
+        _ = store.markSeen()
+        XCTAssertEqual(store.spaceTarget(here: "c")?.id, "a")
+    }
+
+    func testSpaceGoesToWhatNeedsYouBeforeGoingBack() {
+        var store = SessionStore()
+        store.apply(registry: [entry("a", status: "idle", at: 0), entry("b", status: "idle", at: 0), entry("c", status: "idle", at: 0)], now: start)
+        store.visit("a", at: start.addingTimeInterval(1))
+        store.visit("b", at: start.addingTimeInterval(2))
+
+        // A turn finishes somewhere else: that comes before going back.
+        store.apply(hook("UserPromptSubmit", session: "c"), now: start.addingTimeInterval(3))
+        store.visit("b", at: start.addingTimeInterval(4))
+        store.apply(hook("Stop", session: "c"), now: start.addingTimeInterval(5))
+        XCTAssertEqual(store.spaceTarget(here: "b")?.id, "c")
+
+        // A turn that finished in the session you're in doesn't keep you there.
+        _ = store.markSeen()
+        store.apply(hook("UserPromptSubmit", session: "b"), now: start.addingTimeInterval(6))
+        store.apply(hook("Stop", session: "b"), now: start.addingTimeInterval(7))
+        XCTAssertEqual(store.spaceTarget(here: "b")?.id, "c")
+        // Seen from another app, it's the one to go to.
+        XCTAssertEqual(store.spaceTarget(here: nil)?.id, "b")
+
+        // A session stopped on a decision comes first, even the one you're in.
+        store.apply(hook("PermissionRequest", session: "b", extra: ["tool_name": "Bash", "tool_input": ["command": "ls"]], reply: true),
+                    requestID: UUID(), now: start.addingTimeInterval(8))
+        XCTAssertEqual(store.spaceTarget(here: "b")?.id, "b")
+
+        // With one session there is nowhere else to go.
+        var alone = SessionStore()
+        alone.apply(registry: [entry("a", status: "idle", at: 0)], now: start)
+        alone.visit("a", at: start)
+        XCTAssertEqual(alone.spaceTarget(here: "a")?.id, "a")
+    }
+
     func testTheMostRecentSessionIsWhereSomethingLastHappened() {
         var store = SessionStore()
         XCTAssertNil(store.mostRecent)

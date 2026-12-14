@@ -372,6 +372,7 @@ final class AppModel: ObservableObject {
         closePanel?()
         switch item {
         case .open(let session):
+            store.visit(session.id, at: Date())
             if let hostSessionID = session.hostSessionID, let url = SessionLink.desktopURL(hostSessionID: hostSessionID) {
                 NSWorkspace.shared.open(url)
             } else if let pid = session.pid, let app = ProcessTree.owningApplication(of: pid) {
@@ -444,18 +445,33 @@ final class AppModel: ObservableObject {
         )
     }
 
+    /// The session you're taken to be in while the list is up: the one you
+    /// were last in, if its app was the one in front when the list opened.
+    /// The notch can't see which session an app is showing, so this is its
+    /// best account of it.
+    private var sessionInFront: String?
+
+    private func findSessionInFront() -> String? {
+        guard let last = store.lastVisited, let pid = last.pid,
+              let front = NSWorkspace.shared.frontmostApplication?.processIdentifier,
+              front != ProcessInfo.processInfo.processIdentifier,
+              ProcessTree.owningApplication(of: pid)?.processIdentifier == front else { return nil }
+        return last.id
+    }
+
     /// The row Space goes straight to. Among the open sessions that's the one
-    /// that most needs you, or with none that does, the one where something
-    /// happened most recently. Among the recent ones it's the first, the one
-    /// used last. There is always one while there are rows, so the key never
-    /// does nothing. With something typed there's none: Space is a space.
+    /// that most needs you, or with none that does, the one you were in
+    /// before the one you're in now. Among the recent ones it's the first,
+    /// the one used last. There is always one while there are rows, so the
+    /// key never does nothing. With something typed there's none: Space is a
+    /// space.
     private var spaceTargetID: String? {
         guard let switcher, !switcher.hasQuery else { return nil }
         // Once the pick has been moved, Space opens the row it's on:
         // reaching for it there is a reflex. Until then it goes where it's
         // most needed.
         if switcher.hasNavigated, let picked = switcher.selectedID { return picked }
-        if switcher.scope == .active, let id = (store.mostPressing ?? store.mostRecent)?.id, switcher.order.contains(id) {
+        if switcher.scope == .active, let id = store.spaceTarget(here: sessionInFront)?.id, switcher.order.contains(id) {
             return id
         }
         return switcher.order.first
@@ -490,6 +506,7 @@ final class AppModel: ObservableObject {
     func stepSwitcher(reverse: Bool) {
         if switcher == nil {
             sessionIndex.refresh()
+            sessionInFront = findSessionInFront()
             // The rows start out in the places they're already showing in.
             switcher = SessionSwitcher(order: listedSessions.map(\.id), scope: shownScope, reverse: reverse)
             if playsSounds { sounds.prepareSelect() }
@@ -545,6 +562,7 @@ final class AppModel: ObservableObject {
     func beginSwitcherFromPointer(reverse: Bool) {
         guard switcher == nil else { return }
         sessionIndex.refresh()
+        sessionInFront = findSessionInFront()
         switcher = SessionSwitcher(order: listedSessions.map(\.id), scope: shownScope, from: hoveredID, reverse: reverse)
         if switcher?.selectedID != nil { play(.select(forward: !reverse)) }
     }
@@ -554,6 +572,7 @@ final class AppModel: ObservableObject {
         guard switcher?.isSearching != true else { return }
         sessionIndex.refresh()
         if switcher == nil {
+            sessionInFront = findSessionInFront()
             switcher = .searching(results: listedSessions.map(\.id), scope: shownScope)
         } else {
             switcher?.beginSearch()
@@ -592,6 +611,7 @@ final class AppModel: ObservableObject {
     func endSwitcher(commit: Bool) -> ListedSession? {
         defer {
             switcher = nil
+            sessionInFront = nil
             showsRowNumbers = false
             pointerSelects = false
         }
