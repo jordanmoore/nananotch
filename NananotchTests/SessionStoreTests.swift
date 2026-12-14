@@ -50,6 +50,57 @@ final class SessionStoreTests: XCTestCase {
         XCTAssertTrue(store.sessions.isEmpty)
     }
 
+    func testASessionCompactedWhileItSitsUnusedIsNotWorking() {
+        var store = SessionStore()
+        store.apply(registry: [entry(status: "idle", at: 0)], now: start)
+        store.apply(hook("UserPromptSubmit"), now: start.addingTimeInterval(1))
+        store.apply(hook("Stop"), now: start.addingTimeInterval(30))
+        store.markSeen()
+        let before = store.sessions["s1"]
+
+        // Most of an hour later, with nobody there, Claude Code compacts it.
+        let later = start.addingTimeInterval(54 * 60)
+        for trigger in ["auto", "manual"] {
+            store.apply(hook("PreCompact", extra: ["trigger": trigger]), now: later)
+            XCTAssertEqual(store.sessions["s1"], before, trigger)
+        }
+        store.apply(registry: [entry(status: "idle", at: 0)], now: later.addingTimeInterval(5))
+        XCTAssertEqual(store.sessions["s1"]?.phase, .finished)
+        XCTAssertEqual(store.headline, .quiet)
+
+        // It hasn't been taken for a sign of life: the next turn starts as any other does.
+        store.apply(registry: [entry(status: "busy", at: 55 * 60)], now: start.addingTimeInterval(55 * 60))
+        XCTAssertEqual(store.sessions["s1"]?.phase, .working("Working"))
+    }
+
+    func testACompactionAloneShowsNothing() {
+        var store = SessionStore()
+        store.apply(hook("PreCompact", extra: ["trigger": "auto"]), now: start)
+        XCTAssertTrue(store.sessions.isEmpty)
+    }
+
+    func testACompactionDoesNotCoverUpADecision() {
+        var store = SessionStore()
+        store.apply(hook("UserPromptSubmit"), now: start)
+        store.apply(hook("PreToolUse", extra: ["tool_name": "AskUserQuestion"]), now: start.addingTimeInterval(2))
+        store.apply(hook("PreCompact", extra: ["trigger": "auto"]), now: start.addingTimeInterval(60))
+        XCTAssertEqual(store.sessions["s1"]?.phase, .needsAnswer)
+    }
+
+    func testACompactionPartWayThroughATurnIsShownAndTheTurnGoesOn() {
+        var store = SessionStore()
+        store.apply(hook("UserPromptSubmit"), now: start)
+        store.apply(hook("PreCompact", extra: ["trigger": "auto"]), now: start.addingTimeInterval(4))
+        XCTAssertEqual(store.sessions["s1"]?.phase, .working("Compacting"))
+        // The clock is the turn's, not the compaction's.
+        XCTAssertEqual(store.sessions["s1"]?.phaseSince, start)
+
+        store.apply(hook("PreToolUse", extra: ["tool_name": "Bash"]), now: start.addingTimeInterval(90))
+        XCTAssertEqual(store.sessions["s1"]?.phase, .working("Running a command"))
+        store.apply(hook("Stop"), now: start.addingTimeInterval(120))
+        XCTAssertEqual(store.sessions["s1"]?.phase, .finished)
+    }
+
     func testSessionEndRemovesTheSession() {
         var store = SessionStore()
         store.apply(hook("UserPromptSubmit"), now: start)

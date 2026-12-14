@@ -37,6 +37,11 @@ struct SessionStore {
         // Claude Code starts short-lived sessions of its own that never do
         // anything. A session is shown once it is listed or has acted.
         if event.name == "SessionStart", sessions[event.sessionID] == nil { return nil }
+        // Claude Code compacts a session that has sat unused for most of an
+        // hour, by itself, to have it ready for the next turn. That isn't
+        // the session doing anything, and nothing says when it's over. A
+        // compaction relabels a turn that's under way; it never starts one.
+        if event.name == "PreCompact", sessions[event.sessionID]?.isWorking != true { return nil }
 
         var session = sessions[event.sessionID] ?? Session(id: event.sessionID, phaseSince: now)
         if let directory = event.directory { session.directory = directory }

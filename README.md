@@ -76,6 +76,8 @@ Nananotch never talks to Anthropic and never touches your Claude login. Everythi
 
 **Spare sessions.** The Claude desktop app starts a session ahead of time, so that a new chat is ready the moment you open one. Until you begin it the app keeps no record for it, and Nananotch leaves it out: it isn't a session you've started, whatever its process says it is doing.
 
+**Compaction.** Claude Code compacts a session that has gone unused for most of an hour, by itself, so that it's ready for your next turn. Nananotch doesn't count that as the session working: nothing was asked of it and nothing comes of it that you'd look at. A compaction part-way through a turn shows as "Compacting" and the turn carries on.
+
 **Connected** (the gear → Connect) it adds hooks for the main session events to `~/.claude/settings.json`, so sessions report exactly what they're doing: thinking, running a command, editing, waiting for approval. A copy of the file as it was is kept in `settings.nananotch-backup.json` beside it. Disconnect removes every entry.
 
 The hooks run `nananotch-hook`, a small helper copied to `~/Library/Application Support/Nananotch/`. It forwards what Claude Code gives it to the app over a local socket and exits. With the app closed it does nothing and prints nothing.
