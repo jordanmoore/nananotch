@@ -11,12 +11,17 @@ final class RegistryWatcher {
     var onChange: (([RegistryEntry]?) -> Void)?
 
     private let directory: URL
+    private let recordFolders: () -> [URL]?
     private let queue = DispatchQueue(label: "nananotch.registry", qos: .utility)
     private var timer: DispatchSourceTimer?
     private var lastListing: [RegistryEntry]??
 
-    init(directory: URL = URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent(".claude/sessions")) {
+    /// - Parameter recordFolders: where the Claude desktop app keeps a record
+    ///   of each of its sessions, to tell a spare one from one in use.
+    init(directory: URL = URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent(".claude/sessions"),
+         recordFolders: @escaping () -> [URL]? = { DesktopSessionIndex.recordFolders() }) {
         self.directory = directory
+        self.recordFolders = recordFolders
     }
 
     func start(interval: TimeInterval = 1.5) {
@@ -33,13 +38,16 @@ final class RegistryWatcher {
     }
 
     private func poll() {
-        let listing = Self.read(directory)
+        let listing = Self.read(directory, recordFolders: recordFolders())
         guard lastListing.map({ $0 != listing }) ?? true else { return }
         lastListing = listing
         DispatchQueue.main.async { [weak self] in self?.onChange?(listing) }
     }
 
-    static func read(_ directory: URL) -> [RegistryEntry]? {
+    /// - Parameter recordFolders: the Claude desktop app's record folders, or
+    ///   nil when they can't be looked in, in which case no session is taken
+    ///   for a spare.
+    static func read(_ directory: URL, recordFolders: [URL]? = nil) -> [RegistryEntry]? {
         guard let files = try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil) else {
             return nil
         }
@@ -48,6 +56,12 @@ final class RegistryWatcher {
             .compactMap { try? Data(contentsOf: $0) }
             .compactMap(entry(from:))
             .filter { ProcessTree.isAlive($0.pid) }
+            .map { entry in
+                guard let recordFolders, let host = entry.hostSessionID else { return entry }
+                var entry = entry
+                entry.isSpare = !DesktopSessionIndex.hasRecord(for: host, in: recordFolders)
+                return entry
+            }
             .sorted { $0.sessionID < $1.sessionID }
     }
 

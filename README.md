@@ -70,6 +70,8 @@ Nananotch never talks to Anthropic and never touches your Claude login. Everythi
 
 **Search** reads the Claude desktop app's own list of sessions, one small record each in `~/Library/Application Support/Claude/claude-code-sessions`. It takes four things from a record: the session's id, title, folder and when it was last used. It never opens a transcript. Like the sessions folder, this isn't a documented interface; if it's missing, search covers open sessions only.
 
+**Spare sessions.** The Claude desktop app starts a session ahead of time, so that a new chat is ready the moment you open one. Until you begin it the app keeps no record for it, and Nananotch leaves it out: it isn't a session you've started, whatever its process says it is doing.
+
 **Connected** (the gear → Connect) it adds hooks for the main session events to `~/.claude/settings.json`, so sessions report exactly what they're doing: thinking, running a command, editing, waiting for approval. A copy of the file as it was is kept in `settings.nananotch-backup.json` beside it. Disconnect removes every entry.
 
 The hooks run `nananotch-hook`, a small helper copied to `~/Library/Application Support/Nananotch/`. It forwards what Claude Code gives it to the app over a local socket and exits. With the app closed it does nothing and prints nothing.

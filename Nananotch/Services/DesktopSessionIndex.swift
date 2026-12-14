@@ -23,9 +23,30 @@ final class DesktopSessionIndex {
         let session: RecentSession?
     }
 
+    static let defaultRoot = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        .appendingPathComponent("Claude/claude-code-sessions", isDirectory: true)
+
     init(root: URL? = nil) {
-        self.root = root ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("Claude/claude-code-sessions", isDirectory: true)
+        self.root = root ?? Self.defaultRoot
+    }
+
+    /// The folders the app keeps its records in: one per account, then one
+    /// per organisation. Nil when there are none to look in, which says
+    /// nothing either way about any one session.
+    static func recordFolders(in root: URL = defaultRoot) -> [URL]? {
+        let files = FileManager.default
+        guard let accounts = try? files.contentsOfDirectory(at: root, includingPropertiesForKeys: nil) else { return nil }
+        let folders = accounts.flatMap { (try? files.contentsOfDirectory(at: $0, includingPropertiesForKeys: nil)) ?? [] }
+            .filter { $0.hasDirectoryPath }
+        return folders.isEmpty ? nil : folders
+    }
+
+    /// Whether the app keeps a record for one of its sessions. It has none
+    /// for a session it started ahead of time, until someone begins a chat
+    /// in it.
+    static func hasRecord(for hostSessionID: String, in folders: [URL]) -> Bool {
+        guard SessionLink.desktopURL(hostSessionID: hostSessionID) != nil else { return false }
+        return folders.contains { FileManager.default.fileExists(atPath: $0.appendingPathComponent(hostSessionID + ".json").path) }
     }
 
     /// Re-reads whatever has changed since the last look. Cheap when nothing has.

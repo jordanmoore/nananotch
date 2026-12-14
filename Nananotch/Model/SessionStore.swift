@@ -11,6 +11,10 @@ struct RegistryEntry: Equatable {
     let statusUpdatedAt: Date?
     /// The Claude desktop app's id for the session, when the app hosts it.
     var hostSessionID: String? = nil
+    /// A session the Claude desktop app started ahead of time, to have one
+    /// ready for the next new chat. Nobody has begun it: the app keeps no
+    /// record for it until somebody does.
+    var isSpare = false
 }
 
 /// Works out what each session is doing from two feeds: hook events, which say
@@ -131,6 +135,9 @@ struct SessionStore {
         }
         var listed = Set<String>()
         for entry in entries {
+            // A spare session isn't one the person has started, whatever its
+            // process says it's doing. It's shown once it has acted.
+            if entry.isSpare, sessions[entry.sessionID] == nil { continue }
             listed.insert(entry.sessionID)
             let statusDate = entry.statusUpdatedAt ?? now
             var session = sessions[entry.sessionID] ?? Session(id: entry.sessionID, phaseSince: statusDate)

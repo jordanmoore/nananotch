@@ -219,6 +219,31 @@ final class SessionStoreTests: XCTestCase {
         XCTAssertEqual(store.sessions["s1"]?.phase, .needsAnswer)
     }
 
+    func testASpareSessionIsNotShownUntilItActs() {
+        var store = SessionStore()
+        var spare = entry("spare", status: "busy", at: 0, name: "scratch-folder")
+        spare.hostSessionID = "local_spare"
+        spare.isSpare = true
+        store.apply(registry: [entry(status: "idle", at: 0), spare], now: start)
+        // The Claude app's spare session says it's busy, and nobody has started it.
+        XCTAssertNil(store.sessions["spare"])
+        XCTAssertEqual(store.headline, .quiet)
+
+        // Someone starts a chat in it: from then on it's a session like any other.
+        store.apply(hook("UserPromptSubmit", session: "spare"), now: start.addingTimeInterval(5))
+        XCTAssertEqual(store.sessions["spare"]?.phase, .working("Thinking"))
+        store.apply(registry: [entry(status: "idle", at: 0), spare], now: start.addingTimeInterval(6))
+        XCTAssertEqual(store.sessions["spare"]?.hostSessionID, "local_spare")
+
+        // Without hooks, it shows once the app has a record for it.
+        var other = SessionStore()
+        other.apply(registry: [spare], now: start)
+        XCTAssertNil(other.sessions["spare"])
+        spare.isSpare = false
+        other.apply(registry: [spare], now: start.addingTimeInterval(2))
+        XCTAssertNotNil(other.sessions["spare"])
+    }
+
     // MARK: Order and housekeeping
 
     func testSessionsAreOrderedByHowMuchTheyNeedYou() {

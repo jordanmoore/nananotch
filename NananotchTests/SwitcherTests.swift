@@ -311,6 +311,51 @@ final class DesktopSessionIndexTests: XCTestCase {
         XCTAssertNil(DesktopSessionIndex.session(from: Data("not json".utf8)))
     }
 
+    func testASessionTheClaudeAppHasNoRecordForIsASpare() throws {
+        let files = FileManager.default
+        let root = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("nananotch-spare-\(UUID().uuidString)")
+        let records = root.appendingPathComponent("records/account/organisation")
+        let registry = root.appendingPathComponent("registry")
+        try files.createDirectory(at: records, withIntermediateDirectories: true)
+        try files.createDirectory(at: registry, withIntermediateDirectories: true)
+        defer { try? files.removeItem(at: root) }
+        try record(id: "local_begun", title: "Importer").write(to: records.appendingPathComponent("local_begun.json"))
+
+        let folders = try XCTUnwrap(DesktopSessionIndex.recordFolders(in: root.appendingPathComponent("records")))
+        XCTAssertTrue(DesktopSessionIndex.hasRecord(for: "local_begun", in: folders))
+        XCTAssertFalse(DesktopSessionIndex.hasRecord(for: "local_waiting", in: folders))
+        // Only the app's own ids are ever looked for.
+        XCTAssertFalse(DesktopSessionIndex.hasRecord(for: "../organisation/local_begun", in: folders))
+        // With nowhere to look, nothing can be said about any session.
+        XCTAssertNil(DesktopSessionIndex.recordFolders(in: root.appendingPathComponent("missing")))
+        XCTAssertNil(DesktopSessionIndex.recordFolders(in: registry))
+
+        // This test's own process stands in for the sessions: the registry lists only ones still running.
+        func list(_ id: String, host: String?) throws {
+            var object: [String: Any] = ["pid": Int(getpid()), "sessionId": id, "kind": "interactive", "status": "busy"]
+            if let host { object["hostSessionId"] = host }
+            try JSONSerialization.data(withJSONObject: object).write(to: registry.appendingPathComponent(id + ".json"))
+        }
+        try list("begun", host: "local_begun")
+        try list("waiting", host: "local_waiting")
+        try list("terminal", host: nil)
+
+        let entries = try XCTUnwrap(RegistryWatcher.read(registry, recordFolders: folders))
+        XCTAssertEqual(entries.map(\.sessionID), ["begun", "terminal", "waiting"])
+        XCTAssertEqual(entries.map(\.isSpare), [false, false, true])
+        // When the app's records can't be looked in, no session is taken for a spare.
+        XCTAssertEqual(try XCTUnwrap(RegistryWatcher.read(registry, recordFolders: nil)).map(\.isSpare), [false, false, false])
+
+        var store = SessionStore()
+        store.apply(registry: entries, now: Date())
+        XCTAssertEqual(store.sessions.keys.sorted(), ["begun", "terminal"])
+
+        // Someone begins a chat in the spare one: the app writes its record, and it shows.
+        try record(id: "local_waiting", title: "Tide tables").write(to: records.appendingPathComponent("local_waiting.json"))
+        store.apply(registry: try XCTUnwrap(RegistryWatcher.read(registry, recordFolders: folders)), now: Date())
+        XCTAssertEqual(store.sessions.keys.sorted(), ["begun", "terminal", "waiting"])
+    }
+
     func testScansTheFolderAndNoticesChanges() throws {
         let root = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("nananotch-index-\(UUID().uuidString)")
         let folder = root.appendingPathComponent("account/organisation")
