@@ -144,9 +144,18 @@ struct PromptRequest: Identifiable, Equatable {
     let always: Always?
     let receivedAt: Date
 
+    /// Approvals the Claude app has to give itself, such as which apps Claude
+    /// may use on this Mac. The app's answer carries more than yes or no and
+    /// comes back in the tool's input under "_approval". An allow from
+    /// anywhere else is sent and changes nothing: the app's dialog stays up.
+    static func isAnsweredByTheApp(tool: String, input: [String: Any]) -> Bool {
+        input["_approval"] != nil || tool.hasSuffix("__request_access")
+    }
+
     /// Builds the prompt for a hook event, or nil when it isn't one the notch can answer.
     static func make(id: UUID, event: HookEvent, now: Date) -> PromptRequest? {
         guard let tool = event.toolName else { return nil }
+        guard !isAnsweredByTheApp(tool: tool, input: event.toolInput) else { return nil }
         guard tool == "AskUserQuestion" else {
             let summary = ToolDescription.summary(tool: tool, input: event.toolInput)
             return PromptRequest(id: id, sessionID: event.sessionID, toolName: tool, headline: summary.headline,

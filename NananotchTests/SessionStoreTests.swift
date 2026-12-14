@@ -129,6 +129,27 @@ final class SessionStoreTests: XCTestCase {
         XCTAssertEqual(store.sessions["s1"]?.phase, .needsAnswer)
     }
 
+    func testAnApprovalOnlyTheClaudeAppCanGiveIsLeftToIt() {
+        var store = SessionStore()
+        // Asking to use an app on this Mac: the app's own dialog says which, and
+        // its answer comes back in the input. An allow from the notch would do nothing.
+        let input: [String: Any] = ["apps": ["Calculator"], "reason": "To add things up.", "_approval": [String: Any]()]
+        let request = store.apply(hook("PermissionRequest", extra: ["tool_name": "mcp__computer-use__request_access", "tool_input": input], reply: true),
+                                  requestID: UUID(), now: start)
+        XCTAssertNil(request)
+        XCTAssertNil(store.sessions["s1"]?.request)
+        // The session still shows as waiting on you; going to it is how it's answered.
+        XCTAssertEqual(store.sessions["s1"]?.phase, .needsApproval)
+
+        XCTAssertTrue(PromptRequest.isAnsweredByTheApp(tool: "mcp__computer-use__request_access", input: ["apps": ["Calculator"]]))
+        XCTAssertTrue(PromptRequest.isAnsweredByTheApp(tool: "mcp__files__open", input: ["_approval": NSNull()]))
+
+        // Any other tool is still answered from the notch.
+        XCTAssertFalse(PromptRequest.isAnsweredByTheApp(tool: "mcp__computer-use__app_click", input: ["app": "com.apple.calculator"]))
+        XCTAssertNotNil(store.apply(hook("PermissionRequest", session: "s2", extra: ["tool_name": "mcp__computer-use__app_click", "tool_input": ["app": "com.apple.calculator"]], reply: true),
+                                    requestID: UUID(), now: start))
+    }
+
     func testAskingAQuestionCountsAsWaitingEvenWithoutAPrompt() {
         var store = SessionStore()
         store.apply(hook("PreToolUse", extra: ["tool_name": "AskUserQuestion"]), now: start)

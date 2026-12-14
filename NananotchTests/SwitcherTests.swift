@@ -407,6 +407,42 @@ final class TerminalTabTests: XCTestCase {
         }
     }
 
+    func testOnlyRexNamesOfTheRightKindArePassedToRex() {
+        XCTAssertTrue(TerminalTab.isRexName("session:0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b", "session"))
+        XCTAssertTrue(TerminalTab.isRexName("window:0190a1b2-c3d4-7e5f-8a9b-1c1d2e3f4a5b", "window"))
+        XCTAssertFalse(TerminalTab.isRexName("window:0190a1b2-c3d4-7e5f-8a9b-1c1d2e3f4a5b", "session"))
+        XCTAssertFalse(TerminalTab.isRexName("session:0190a1b2 window_id=x", "session"))
+        XCTAssertFalse(TerminalTab.isRexName("--help", "client"))
+    }
+
+    func testRexSaysWhichSessionAndTabABlockIsIn() throws {
+        let answer = Data(#"{"account": "sam", "pid": 2100, "session_id": "session:0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b", "window_id": "window:0190a1b2-c3d4-7e5f-8a9b-1c1d2e3f4a5b", "block_id": "block:0190a1b2-c3d4-7e5f-8a9b-6c1d2e3f4a5b"}"#.utf8)
+        let place = try XCTUnwrap(TerminalTab.rexPlace(in: answer))
+        XCTAssertEqual(place.session, "session:0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b")
+        XCTAssertEqual(place.window, "window:0190a1b2-c3d4-7e5f-8a9b-1c1d2e3f4a5b")
+
+        // A block Rex no longer has: it answers without a session or a tab.
+        XCTAssertNil(TerminalTab.rexPlace(in: Data(#"{"account": "sam", "pid": 2100}"#.utf8)))
+        // Names that aren't Rex's are never passed on.
+        XCTAssertNil(TerminalTab.rexPlace(in: Data(#"{"session_id": "session:0190a1b2 --all", "window_id": "window:0190a1b2-c3d4-7e5f-8a9b-1c1d2e3f4a5b"}"#.utf8)))
+        XCTAssertNil(TerminalTab.rexPlace(in: Data("not json".utf8)))
+    }
+
+    func testTheRexAppInFrontIsPickedOutOfRexsClients() {
+        let list = Data(#"""
+        {"clients": [
+          {"client_id": "client:0190a1b2-c3d4-7e5f-8a9b-2c1d2e3f4a5b", "info": {"kind": "cli", "name": "rex"}, "principal": {"pid": 4321}},
+          {"client_id": "client:0190a1b2-c3d4-7e5f-8a9b-3c1d2e3f4a5b", "principal": {"pid": 4321}},
+          {"client_id": "client:0190a1b2-c3d4-7e5f-8a9b-4c1d2e3f4a5b", "info": {"kind": "app", "name": "Rex"}, "principal": {"pid": 4321}},
+          {"client_id": "client:0190a1b2-c3d4-7e5f-8a9b-5c1d2e3f4a5b", "info": {"kind": "app", "name": "Rex"}, "principal": {"pid": 512}}
+        ]}
+        """#.utf8)
+        XCTAssertEqual(TerminalTab.rexClient(in: list, pid: 4321), "client:0190a1b2-c3d4-7e5f-8a9b-4c1d2e3f4a5b")
+        XCTAssertEqual(TerminalTab.rexClient(in: list, pid: 512), "client:0190a1b2-c3d4-7e5f-8a9b-5c1d2e3f4a5b")
+        XCTAssertNil(TerminalTab.rexClient(in: list, pid: 7))
+        XCTAssertNil(TerminalTab.rexClient(in: Data("[]".utf8), pid: 4321))
+    }
+
     func testOneValueCanBeReadFromAProcessEnvironment() throws {
         // Read back from this process itself. (macOS withholds the
         // environment of its own system tools, so one of those won't do.)

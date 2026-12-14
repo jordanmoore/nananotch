@@ -76,7 +76,7 @@ The hooks run `nananotch-hook`, a small helper copied to `~/Library/Application 
 
 **Answer prompts here** is on from the moment you connect and can be switched off in Settings. It adds one more hook, for permission requests. The helper waits while the notch shows the request, and your answer is passed back as the decision. Claude Code's own prompt stays up the whole time, and whichever is answered first wins. The middle answer hands back the suggestion Claude Code itself made, unchanged, and only when that suggestion allows something specific: a rule, a folder, or edits. The notch never passes back one that would stop Claude Code asking about everything.
 
-**Going to a session.** A session hosted by the Claude desktop app is opened with the app's own link for it, `claude://code/continue?session=…`. One running in Terminal brings Terminal forward and selects its tab; macOS asks once whether Nananotch may control Terminal, and if you say no Terminal simply comes forward. One running in Rex is focused with Rex's own command. Any other terminal app is brought forward and no more.
+**Going to a session.** A session hosted by the Claude desktop app is opened with the app's own link for it, `claude://code/continue?session=…`. One running in Terminal brings Terminal forward and selects its tab; macOS asks once whether Nananotch may control Terminal, and if you say no Terminal simply comes forward. One running in Rex brings Rex forward and asks it, with Rex's own command line, to show the session's tab; Rex does that only with Remote Control switched on in its settings, under General. Any other terminal app is brought forward and no more.
 
 **Updates.** Once a day the app sends one request to GitHub's public API, asking for the latest release of this repository. It carries the app's name and version and nothing about you or your sessions, and it is the only thing Nananotch ever sends over the network. To stop it looking by itself, run `defaults write uk.co.jordanm.Nananotch checksForUpdates -bool NO`; "Check now" in Settings still works.
 
@@ -85,6 +85,7 @@ The hooks run `nananotch-hook`, a small helper copied to `~/Library/Application 
 ### What it can't do
 
 - **Sessions in a terminal that aren't running** don't appear in search. Only the desktop app keeps a list that can be opened by link.
+- **Approvals the Claude app gives itself.** When Claude asks to use an app on your Mac, the Claude app's own dialog says which, and only its answer counts. The notch shows the session as waiting and takes you to it.
 - **The desktop app's own buttons.** The suggestions it shows under a reply aren't exposed to other programs, so they can't be pressed from the notch.
 - **Input methods.** The search field takes typing key by key, not through a system text field, so input methods for languages such as Japanese and Chinese don't work in it yet.
 
